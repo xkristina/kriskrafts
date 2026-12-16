@@ -16,6 +16,8 @@ export type Product = {
   photo?: string;
   /** Keychains only: which group it shows under on the site ("Patois", "Mood" or "More"). */
   group?: "Patois" | "Mood" | "More";
+  /** Not available yet: the price is hidden and a "Coming soon" badge shows instead. */
+  comingSoon?: boolean;
 };
 
 /** The keychain groups, in the order they show on the site. */
@@ -28,21 +30,21 @@ export const heroPhotos: { planter?: string; keychain?: string; tote?: string } 
 };
 
 export const keychains: Product[] = [
-  { name: "Wah Gwaan", group: "Patois", price: 800 },
-  { name: "Yaad", group: "Patois", price: 800 },
-  { name: "Likkle But Tallawah", group: "Patois", price: 800 },
-  { name: "Nuh Watch Nuh Face", group: "Patois", price: 800 },
+  { name: "Wah Gwaan", group: "Patois", price: 800, comingSoon: true },
+  { name: "Yaad", group: "Patois", price: 800, comingSoon: true },
+  { name: "Likkle But Tallawah", group: "Patois", price: 800, comingSoon: true },
+  { name: "Nuh Watch Nuh Face", group: "Patois", price: 800, comingSoon: true },
   { name: "Goodie", group: "Patois", price: 800, photo: "/products/goodie.jpg" },
   { name: "Mi Dear", group: "Patois", price: 800, photo: "/products/mi-dear.jpg" },
   { name: "Gweh", group: "Patois", price: 800, photo: "/products/gweh.jpg" },
-  { name: "Maybe Later", group: "Mood", price: 800 },
+  { name: "Maybe Later", group: "Mood", price: 800, comingSoon: true },
   { name: "Low Battery", group: "Mood", price: 800, photo: "/products/low-battery.jpg" },
   { name: "I'm Cooked", group: "Mood", price: 800, photo: "/products/im-cooked.jpg" },
   { name: "Head in the Clouds", group: "Mood", price: 800, photo: "/products/head-in-the-clouds.jpg" },
   { name: "Island map", group: "Patois", price: 800, photo: "/products/island-map.jpg" },
-  { name: "Domino", group: "More", price: 700 },
-  { name: "Spinner", group: "More", price: 1000 },
-  { name: "Bottle opener", group: "More", price: 1000 },
+  { name: "Domino", group: "More", price: 700, comingSoon: true },
+  { name: "Spinner", group: "More", price: 1000, comingSoon: true },
+  { name: "Bottle opener", group: "More", price: 1000, comingSoon: true },
 ];
 
 export const planter: Product = {
@@ -57,18 +59,21 @@ export const phoneStand: Product = {
   name: "Phone stands",
   price: 1800,
   description: "3D printed stands to keep your phone propped up.",
+  comingSoon: true,
 };
 
 export const tote: Product = {
   name: "Hand-painted totes",
   price: 3000,
   description: "Canvas tote bags, each one painted by hand.",
+  comingSoon: true,
 };
 
 export const zipperPouch: Product = {
   name: "Zipper pouches",
   price: 1300,
   description: "Hand-painted canvas pouches with a zip.",
+  comingSoon: true,
 };
 
 /** NFC keychains: change `status` when they launch. */
@@ -77,3 +82,8 @@ export const nfc = {
   title: "Tap to connect",
   text: "NFC keychains that share your socials with one tap of a phone.",
 };
+
+/** Available items first, then "Coming soon" ones (keeps the order within each). */
+export function availableFirst<T extends { comingSoon?: boolean }>(items: T[]): T[] {
+  return [...items.filter((item) => !item.comingSoon), ...items.filter((item) => item.comingSoon)];
+}

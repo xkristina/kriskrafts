@@ -9,9 +9,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { market } from "@/content/site";
-import { formatPrice, joinList } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 
-const giftLine = `Freebies with purchases over ${joinList(market.giftLevels.map(formatPrice))}.`;
+const giftLine = `Freebies with purchases over ${formatPrice(market.popupGiftLevel)}.`;
 
 /** Slim strip at the very top of the page. */
 export function MarketBar() {

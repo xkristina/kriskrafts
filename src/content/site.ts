@@ -42,8 +42,10 @@ export const orderSteps = [
 export const market = {
   show: true,
   title: "Find us at Market at the Lawn, Dec 20th at Devon House",
-  /** Spend more than these amounts (in J$) to get a free gift. */
+  /** Spend more than these amounts (in J$) to get a free gift (shown on the homepage banner). */
   giftLevels: [1500, 3000, 5000],
+  /** The single spend amount (in J$) shown in the pop-up. */
+  popupGiftLevel: 1500,
 };
 
 /** EDIT ME: the "Meet Kris" section. Add a photo path to replace the placeholder. */

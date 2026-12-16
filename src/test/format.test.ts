@@ -9,6 +9,10 @@ describe("prices", () => {
     expect(formatPrice(1000)).toBe("J$1,000");
   });
 
+  it("shows a single spend amount in the market pop-up", () => {
+    expect(formatPrice(market.popupGiftLevel)).toBe("J$1,500");
+  });
+
   it("lists the craft market free-gift levels", () => {
     expect(joinList(market.giftLevels.map(formatPrice))).toBe("J$1,500, J$3,000 and J$5,000");
   });

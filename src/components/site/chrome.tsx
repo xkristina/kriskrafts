@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
+import { tote } from "@/content/shop";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ export function Logo({ className }: { className?: string }) {
 const homeNav = [
   { label: "Keychains", hash: "keychains" },
   { label: "Planters", hash: "planters" },
-  { label: "Totes", hash: "totes" },
+  { label: "Totes", hash: "totes", soon: tote.comingSoon },
   { label: "NFC keychains", hash: "nfc" },
   { label: "How to order", hash: "how-to-order" },
 ];
@@ -77,6 +78,11 @@ export function SiteHeader({ page }: { page: "home" | "thrift" }) {
           {homeNav.map((item) => (
             <Link key={item.hash} to="/" hash={item.hash} className="py-1.5 hover:text-primary">
               {item.label}
+              {"soon" in item && item.soon && (
+                <span className="ml-1.5 rounded-full bg-lavender px-1.5 py-0.5 align-middle text-[0.6rem] font-medium uppercase tracking-[0.1em]">
+                  Soon
+                </span>
+              )}
             </Link>
           ))}
           <Link

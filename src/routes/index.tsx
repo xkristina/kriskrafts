@@ -7,6 +7,7 @@ import { InstagramIcon, LeafSprig } from "@/components/site/decor";
 import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
 import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
+  availableFirst,
   heroPhotos,
   keychainGroups,
   keychains,
@@ -60,6 +61,22 @@ function OrderButton({ className }: { className?: string }) {
   );
 }
 
+function ComingSoonBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={`inline-block rounded-full bg-lavender px-3 py-1 text-[0.65rem] font-medium uppercase tracking-[0.14em] ${className ?? ""}`}
+    >
+      Coming soon
+    </span>
+  );
+}
+
+/** Shows the price, or a "Coming soon" badge for items that aren't available yet. */
+function PriceOrSoon({ product, className }: { product: Product; className: string }) {
+  if (product.comingSoon) return <ComingSoonBadge className={className} />;
+  return <p className={className}>{formatPrice(product.price)}</p>;
+}
+
 function ProductCard({ product }: { product: Product }) {
   return (
     <li className="flex flex-col items-center text-center">
@@ -71,7 +88,7 @@ function ProductCard({ product }: { product: Product }) {
         className="aspect-[7/6] w-full"
       />
       <h3 className="mt-3 font-display text-lg leading-tight">{product.name}</h3>
-      <p className="mt-1.5 text-sm font-medium">{formatPrice(product.price)}</p>
+      <PriceOrSoon product={product} className="mt-1.5 text-sm font-medium" />
     </li>
   );
 }
@@ -91,7 +108,7 @@ function FeatureCard({ product, eyebrow }: { product: Product; eyebrow: string }
         {product.description && (
           <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>
         )}
-        <p className="mt-3 text-base font-medium">{formatPrice(product.price)}</p>
+        <PriceOrSoon product={product} className="mt-3 text-base font-medium" />
         {product.note && <p className="mt-2 text-sm italic text-clay">{product.note}</p>}
       </div>
     </div>
@@ -110,8 +127,10 @@ function Index() {
             <div>
               <Eyebrow>{hero.eyebrow}</Eyebrow>
               <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight md:text-6xl">
-                {hero.headline.map((line) => (
+                {hero.headline.map((line, index) => (
                   <span key={line} className="block">
+                    {/* Space between lines so the text reads "makes. Big" (it is still two lines). */}
+                    {index > 0 && " "}
                     {line}
                   </span>
                 ))}
@@ -156,7 +175,9 @@ function Index() {
               <Eyebrow className="mt-3">3D printed · cute, fun text</Eyebrow>
             </div>
             {keychainGroups.map((group) => {
-              const items = keychains.filter((product) => (product.group ?? "More") === group);
+              const items = availableFirst(
+                keychains.filter((product) => (product.group ?? "More") === group),
+              );
               if (items.length === 0) return null;
               return (
                 <div key={group} className="mt-12 first:mt-10">
@@ -193,12 +214,12 @@ function Index() {
                 <Eyebrow>Art you can carry</Eyebrow>
                 <h2 className="mt-3 font-display text-4xl md:text-5xl">{tote.name}</h2>
                 <p className="mt-3 max-w-md text-muted-foreground">{tote.description}</p>
-                <p className="mt-3 text-lg font-medium">{formatPrice(tote.price)}</p>
+                <PriceOrSoon product={tote} className="mt-3 text-lg font-medium" />
 
                 <div className="mt-7 border-t border-border pt-6">
                   <h3 className="font-display text-2xl">{zipperPouch.name}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{zipperPouch.description}</p>
-                  <p className="mt-2 font-medium">{formatPrice(zipperPouch.price)}</p>
+                  <PriceOrSoon product={zipperPouch} className="mt-2 font-medium" />
                 </div>
                 <OrderButton className="mt-7" />
               </div>
