@@ -92,6 +92,7 @@ function FeatureCard({ product, eyebrow }: { product: Product; eyebrow: string }
           <p className="mt-2 text-sm text-muted-foreground">{product.description}</p>
         )}
         <p className="mt-3 text-base font-medium">{formatPrice(product.price)}</p>
+        {product.note && <p className="mt-2 text-sm italic text-clay">{product.note}</p>}
       </div>
     </div>
   );

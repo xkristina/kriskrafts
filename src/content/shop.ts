@@ -11,6 +11,8 @@ export type Product = {
   name: string;
   price: number;
   description?: string;
+  /** Optional small highlighted note, e.g. "More designs coming soon". */
+  note?: string;
   photo?: string;
   /** Keychains only: which group it shows under on the site ("Patois", "Mood" or "More"). */
   group?: "Patois" | "Mood" | "More";
@@ -48,6 +50,7 @@ export const planter: Product = {
   price: 2500,
   description: "3D printed planters for your small and medium potted plants.",
   photo: "/products/planter.jpg",
+  note: "More designs coming soon",
 };
 
 export const phoneStand: Product = {
