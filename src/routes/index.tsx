@@ -4,13 +4,12 @@ import { ArrowRight, MapPin, MessageCircle, Nfc, Search } from "lucide-react";
 import { ArchPhoto } from "@/components/site/ArchPhoto";
 import { Eyebrow, PillLink, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
-import { ToteArt, type ToteDesign } from "@/components/site/ToteArt";
+import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
-  moreKeychains,
+  heroPhotos,
+  keychains,
   nfc,
-  patoisKeychains,
   phoneStand,
-  photos,
   planter,
   tote,
   zipperPouch,
@@ -20,7 +19,7 @@ import { about, hero, market, orderSteps, site } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
 
 const description =
-  "3D printed patois keychains, planters and hand-painted totes, handmade in Kingston, Jamaica. Order via Instagram DM.";
+  "3D printed keychains, planters and hand-painted totes, handmade in Kingston, Jamaica. Order via Instagram DM.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -38,7 +37,16 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const toteDesigns: ToteDesign[] = ["arches", "hibiscus", "cherries", "stripes"];
+/** The sample designs shown as a matching tote and pouch. */
+const sampleSets: { design: ToteDesign; label: string }[] = [
+  { design: "arches", label: "Sage arches" },
+  { design: "hibiscus", label: "Hibiscus" },
+];
+const heroArches = [
+  { label: "Planters", alt: "Planter", photo: heroPhotos.planter },
+  { label: "Keychains", alt: "Keychains", photo: heroPhotos.keychain },
+  { label: "Painted totes", alt: "Hand-painted tote", photo: heroPhotos.tote },
+];
 const stepIcons = [Search, MessageCircle, MapPin];
 
 function OrderButton({ className }: { className?: string }) {
@@ -61,9 +69,6 @@ function ProductCard({ product }: { product: Product }) {
         className="aspect-[7/6] w-full"
       />
       <h3 className="mt-3 font-display text-lg leading-tight">{product.name}</h3>
-      {product.meaning && (
-        <p className="mt-1 text-sm italic text-muted-foreground">“{product.meaning}”</p>
-      )}
       <p className="mt-1.5 text-sm font-medium">{formatPrice(product.price)}</p>
     </li>
   );
@@ -122,75 +127,32 @@ function Index() {
               />
               <LeafSprig className="absolute -top-2 right-0 h-24 w-12 rotate-12 text-foreground/70 md:h-32 md:w-16" />
               <ul className="relative grid grid-cols-3 items-end gap-2 pt-12 md:gap-3 md:pt-16">
-                <li>
-                  <ArchPhoto
-                    photo={planter.photo}
-                    alt="Planter"
-                    placeholderLabel="Planter"
-                    className="aspect-[3/5] w-full bg-background/80"
-                  />
-                  <p className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
-                    Planters
-                  </p>
-                </li>
-                <li>
-                  <ArchPhoto
-                    photo={photos.heroKeychain}
-                    alt="Two pink Mi Dear patois keychains fresh off the 3D printer"
-                    priority
-                    className="aspect-[3/5] w-full"
-                  />
-                  <p className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
-                    Patois keychains
-                  </p>
-                </li>
-                <li>
-                  {tote.photo ? (
-                    <ArchPhoto photo={tote.photo} alt="Hand-painted tote" className="aspect-[3/5] w-full" />
-                  ) : (
-                    <div className="relative flex aspect-[3/5] w-full items-end justify-center overflow-hidden rounded-t-full bg-sand">
-                      <ToteArt design="arches" className="w-[92%]" />
-                      <span className="absolute inset-x-0 bottom-0 bg-background/85 py-1 text-center text-[0.6rem] uppercase tracking-[0.12em] text-muted-foreground">
-                        Sample design
-                      </span>
-                    </div>
-                  )}
-                  <p className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
-                    Painted totes
-                  </p>
-                </li>
+                {heroArches.map((arch) => (
+                  <li key={arch.label}>
+                    <ArchPhoto
+                      photo={arch.photo}
+                      alt={arch.alt}
+                      className="aspect-[3/5] w-full bg-background/80"
+                    />
+                    <p className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
+                      {arch.label}
+                    </p>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
         </section>
 
-        {/* 2. Say it in patois */}
+        {/* 2. Keychains */}
         <section id="keychains" className="bg-secondary/60">
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
             <div className="text-center">
-              <h2 className="font-display text-4xl md:text-5xl">Say it in patois</h2>
-              <Eyebrow className="mt-3">
-                3D printed keychains · {formatPrice(patoisKeychains[0]?.price ?? 0)} each
-              </Eyebrow>
+              <h2 className="font-display text-4xl md:text-5xl">Keychains</h2>
+              <Eyebrow className="mt-3">3D printed · cute, fun text</Eyebrow>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">
-              {patoisKeychains.map((product) => (
-                <ProductCard key={product.name} product={product} />
-              ))}
-            </ul>
-
-            <img
-              src={photos.keychainGroup}
-              alt="A spread of Kris Krafts 3D printed keychains and desk signs"
-              width={1500}
-              height={960}
-              loading="lazy"
-              className="mt-14 aspect-[25/16] w-full rounded-2xl object-cover md:aspect-[5/2]"
-            />
-
-            <h3 className="mt-14 text-center font-display text-3xl md:text-4xl">More keychains</h3>
-            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">
-              {moreKeychains.map((product) => (
+            <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-5">
+              {keychains.map((product) => (
                 <ProductCard key={product.name} product={product} />
               ))}
             </ul>
@@ -229,18 +191,21 @@ function Index() {
               </div>
 
               <div>
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
-                  {toteDesigns.map((design) => (
-                    <li
-                      key={design}
-                      className="flex aspect-[3/4] items-end justify-center overflow-hidden rounded-t-full bg-background"
-                    >
-                      <ToteArt design={design} className="w-[88%]" />
+                <ul className="grid grid-cols-2 gap-3">
+                  {sampleSets.map((set) => (
+                    <li key={set.design} className="text-center">
+                      <div className="flex aspect-[3/4] items-end justify-center overflow-hidden rounded-t-full bg-background">
+                        <ToteArt design={set.design} className="w-[88%]" />
+                      </div>
+                      <div className="mt-3 flex aspect-[3/2] items-center justify-center overflow-hidden rounded-2xl bg-background">
+                        <PouchArt design={set.design} className="w-[82%]" />
+                      </div>
+                      <p className="mt-2 text-sm">{set.label}</p>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-3 text-center text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">
-                  Illustrated sample designs · real tote photos coming soon
+                  Illustrated samples · matching tote and pouch · photos coming soon
                 </p>
               </div>
             </div>

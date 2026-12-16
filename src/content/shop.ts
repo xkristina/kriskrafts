@@ -4,46 +4,29 @@
  * - `price` is in Jamaican dollars, numbers only (800 shows as "J$800").
  * - `photo` is optional. Leave it out and the site shows a labelled
  *   "Photo coming soon" placeholder instead.
- * - `meaning` is the small line under a keychain name.
+ * - To add a photo later: upload it in chat and ask for it to be added, or set
+ *   `photo` to the picture's web address.
  */
-import goodiePhoto from "@/assets/goodie.jpg.asset.json";
-import gwehPhoto from "@/assets/gweh.jpg.asset.json";
-import groupPhoto from "@/assets/keychains-group.jpg.asset.json";
-import lowBatteryPhoto from "@/assets/low-battery.jpg.asset.json";
-import maybeLaterPhoto from "@/assets/maybe-later-2.jpg.asset.json";
-import miDearCardPhoto from "@/assets/mi-dear-card-b.jpg.asset.json";
-import miDearPhoto from "@/assets/mi-dear.jpg.asset.json";
-import nuhWatchPhoto from "@/assets/nuh-watch-b.jpg.asset.json";
-
 export type Product = {
   name: string;
   price: number;
-  meaning?: string;
   description?: string;
   photo?: string;
 };
 
-/** Photos used in the hero and the keychain section. */
-export const photos = {
-  heroKeychain: miDearPhoto.url,
-  keychainGroup: groupPhoto.url,
-};
+/** Photos for the three arches at the top of the homepage (all optional). */
+export const heroPhotos: { planter?: string; keychain?: string; tote?: string } = {};
 
-const MEANING_PLACEHOLDER = "Meaning goes here";
-
-export const patoisKeychains: Product[] = [
-  { name: "Wah Gwaan", price: 800, meaning: MEANING_PLACEHOLDER },
-  { name: "Yaad", price: 800, meaning: MEANING_PLACEHOLDER },
-  { name: "Likkle But Tallawah", price: 800, meaning: MEANING_PLACEHOLDER },
-  { name: "Nuh Watch Nuh Face", price: 800, meaning: MEANING_PLACEHOLDER, photo: nuhWatchPhoto.url },
-  { name: "Goodie", price: 800, meaning: MEANING_PLACEHOLDER, photo: goodiePhoto.url },
-  { name: "Mi Dear", price: 800, meaning: MEANING_PLACEHOLDER, photo: miDearCardPhoto.url },
-  { name: "Gweh", price: 800, meaning: MEANING_PLACEHOLDER, photo: gwehPhoto.url },
-];
-
-export const moreKeychains: Product[] = [
-  { name: "Maybe Later", price: 800, photo: maybeLaterPhoto.url },
-  { name: "Low Battery", price: 800, photo: lowBatteryPhoto.url },
+export const keychains: Product[] = [
+  { name: "Wah Gwaan", price: 800 },
+  { name: "Yaad", price: 800 },
+  { name: "Likkle But Tallawah", price: 800 },
+  { name: "Nuh Watch Nuh Face", price: 800 },
+  { name: "Goodie", price: 800 },
+  { name: "Mi Dear", price: 800 },
+  { name: "Gweh", price: 800 },
+  { name: "Maybe Later", price: 800 },
+  { name: "Low Battery", price: 800 },
   { name: "Island map", price: 800 },
   { name: "Domino", price: 700 },
   { name: "Spinner", price: 1000 },

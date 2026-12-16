@@ -7,7 +7,7 @@ type ArchPhotoProps = {
   alt: string;
   /** What the missing photo will show, e.g. "Planter". */
   placeholderLabel?: string;
-  /** Text on the placeholder. Defaults to "Photo coming soon". */
+  /** Text on the placeholder. Defaults to "Coming soon". */
   placeholderText?: string;
   /** Load straight away (only for the first image a visitor sees). */
   priority?: boolean;
@@ -21,7 +21,7 @@ export function ArchPhoto({
   photo,
   alt,
   placeholderLabel,
-  placeholderText = "Photo coming soon",
+  placeholderText = "Coming soon",
   priority = false,
   shape = "arch",
   className,

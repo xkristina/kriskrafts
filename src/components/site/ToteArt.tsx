@@ -110,3 +110,26 @@ export function ToteArt({ design, className }: { design: ToteDesign; className?:
     </svg>
   );
 }
+
+/** A zipper pouch painted with the same design as its matching tote. */
+export function PouchArt({ design, className }: { design: ToteDesign; className?: string }) {
+  const clipId = `pouch-panel-${design}`;
+  return (
+    <svg viewBox="20 132 160 114" className={className} role="img" aria-label="Illustrated sample pouch design">
+      <defs>
+        <clipPath id={clipId}>
+          <rect x="60" y="164" width="80" height="62" rx="2" />
+        </clipPath>
+      </defs>
+      <rect x="28" y="140" width="144" height="98" rx="10" fill="#f3ecdc" stroke="#d9cdb4" strokeWidth="1.5" />
+      <path d="M36 153h128" stroke="#b9ab8c" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 4" />
+      <rect x="150" y="149" width="14" height="8" rx="2" fill="#b9ab8c" />
+      <path d="M164 153h9" stroke="#b9ab8c" strokeWidth="3" strokeLinecap="round" />
+      <g clipPath={`url(#${clipId})`}>
+        <g transform="translate(20 66.4) scale(0.8)">
+          <Design design={design} />
+        </g>
+      </g>
+    </svg>
+  );
+}

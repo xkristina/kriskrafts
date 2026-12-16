@@ -22,7 +22,7 @@ export const site = {
 export const hero = {
   eyebrow: "Handmade in Kingston, Jamaica",
   headline: ["Small makes.", "Big personality."],
-  text: "3D printed patois keychains, planters and hand-painted totes, made with a little island flair.",
+  text: "3D printed keychains, planters and hand-painted totes, made with a little island flair.",
 };
 
 /** EDIT ME: the three "How to order" steps. */
