@@ -54,21 +54,21 @@ export function MarketPopup() {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-[calc(100vw-2rem)] rounded-3xl border-border bg-background p-8 text-center sm:max-w-md">
-        <LeafSprig className="mx-auto h-14 w-7 text-primary" />
+      <DialogContent className="max-w-[calc(100vw-2rem)] rounded-3xl border-primary bg-primary p-8 text-center text-primary-foreground sm:max-w-md">
+        <LeafSprig className="mx-auto h-14 w-7 text-primary-foreground/80" />
         <DialogHeader className="items-center text-center sm:text-center">
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Come say hi</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-primary-foreground/80">Come say hi</p>
           <DialogTitle className="font-display text-3xl leading-tight font-normal">
             {market.title}
           </DialogTitle>
-          <DialogDescription className="text-base text-muted-foreground">
+          <DialogDescription className="text-base text-primary-foreground/90">
             {giftLine}
           </DialogDescription>
         </DialogHeader>
         <button
           type="button"
           onClick={() => handleOpenChange(false)}
-          className="mx-auto mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="mx-auto mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-background px-6 text-sm font-medium text-foreground hover:bg-background/90"
         >
           See you there
         </button>
