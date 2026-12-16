@@ -279,7 +279,7 @@ function Index() {
                 {market.title}
               </h2>
               <p className="mx-auto mt-4 max-w-md text-sm opacity-90 md:text-base">
-                Free gifts on purchases over {joinList(market.giftLevels.map(formatPrice))}.
+                Freebies with purchases over {joinList(market.giftLevels.map(formatPrice))}.
               </p>
             </div>
           </section>

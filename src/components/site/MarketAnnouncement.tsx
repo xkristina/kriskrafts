@@ -11,7 +11,7 @@ import {
 import { market } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
 
-const giftLine = `Free gifts on purchases over ${joinList(market.giftLevels.map(formatPrice))}.`;
+const giftLine = `Freebies with purchases over ${joinList(market.giftLevels.map(formatPrice))}.`;
 
 /** Slim strip at the very top of the page. */
 export function MarketBar() {
