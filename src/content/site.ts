@@ -41,7 +41,7 @@ export const orderSteps = [
 /** EDIT ME: the craft market banner. Set `show` to false to hide it. */
 export const market = {
   show: true,
-  title: "Find us at the craft market, Dec 20",
+  title: "Find us at Market at the Lawn, Dec 20th at Devon House",
   /** Spend more than these amounts (in J$) to get a free gift. */
   giftLevels: [1500, 3000, 5000],
 };
