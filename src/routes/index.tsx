@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, MessageCircle, Nfc, Search } from "lucide-react";
 import { ArchPhoto } from "@/components/site/ArchPhoto";
 import { Eyebrow, PillLink, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
+import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
 import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
   heroPhotos,
@@ -98,6 +99,7 @@ function FeatureCard({ product, eyebrow }: { product: Product; eyebrow: string }
 function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <MarketBar />
       <SiteHeader page="home" />
       <main>
         {/* 1. Hero */}
@@ -311,6 +313,7 @@ function Index() {
         </section>
       </main>
       <SiteFooter />
+      <MarketPopup />
     </div>
   );
 }
