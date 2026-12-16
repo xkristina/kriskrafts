@@ -1,0 +1,53 @@
+/**
+ * EDIT ME: general details used across the whole website.
+ * Change the text between the quotes and save.
+ */
+export const site = {
+  name: "Kris Krafts",
+  tagline: "Handmade goods · Brighter days",
+  location: "Kingston, Jamaica",
+  krafts: {
+    handle: "@kriskrafts.ja",
+    instagram: "https://instagram.com/kriskrafts.ja",
+    dm: "https://ig.me/m/kriskrafts.ja",
+  },
+  thrift: {
+    handle: "@thriftwithkris.ja",
+    instagram: "https://instagram.com/thriftwithkris.ja",
+    dm: "https://ig.me/m/thriftwithkris.ja",
+  },
+};
+
+/** EDIT ME: the hero at the top of the homepage. */
+export const hero = {
+  eyebrow: "Handmade in Kingston, Jamaica",
+  headline: ["Small makes.", "Big personality."],
+  text: "3D printed patois keychains, planters and hand-painted totes, made with a little island flair.",
+};
+
+/** EDIT ME: the three "How to order" steps. */
+export const orderSteps = [
+  { title: "Browse", text: "Have a look around and pick your favourites." },
+  {
+    title: `DM ${site.krafts.handle}`,
+    text: "Message us on Instagram with what you'd like and we'll confirm the details.",
+  },
+  {
+    title: "Pick up or delivery",
+    text: "Pick up in Kingston, or we'll arrange delivery with you.",
+  },
+];
+
+/** EDIT ME: the craft market banner. Set `show` to false to hide it. */
+export const market = {
+  show: true,
+  title: "Find us at the craft market, Dec 20",
+  /** Spend more than these amounts (in J$) to get a free gift. */
+  giftLevels: [1500, 3000, 5000],
+};
+
+/** EDIT ME: the "Meet Kris" section. Add a photo path to replace the placeholder. */
+export const about: { title: string; text: string; photo?: string } = {
+  title: "Meet Kris",
+  text: "Placeholder: a few lines about Kris and how Kris Krafts started will go here.",
+};

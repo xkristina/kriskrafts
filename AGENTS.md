@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All owner-editable content (products, prices, photos, links, copy) lives in `src/content/*.ts`; pages only render it. Why: the non-technical owner edits one place.
+- Prices are stored as plain J$ numbers and shown with `formatPrice` from `src/lib/format.ts`. Why: one consistent currency format.
+- The thrift page palette is the `.theme-thrift` token override in `src/styles.css`, not per-component colors. Why: keeps both looks on shared components.
