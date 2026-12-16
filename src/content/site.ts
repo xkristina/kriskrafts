@@ -49,5 +49,5 @@ export const market = {
 /** EDIT ME: the "Meet Kris" section. Add a photo path to replace the placeholder. */
 export const about: { title: string; text: string; photo?: string } = {
   title: "Meet Kris",
-  text: "Placeholder: a few lines about Kris and how Kris Krafts started will go here.",
+  text: "Coming soon",
 };
