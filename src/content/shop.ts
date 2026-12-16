@@ -12,7 +12,12 @@ export type Product = {
   price: number;
   description?: string;
   photo?: string;
+  /** Keychains only: which group it shows under on the site ("Patois", "Mood" or "More"). */
+  group?: "Patois" | "Mood" | "More";
 };
+
+/** The keychain groups, in the order they show on the site. */
+export const keychainGroups = ["Patois", "Mood", "More"] as const;
 
 /** Photos for the three arches at the top of the homepage (all optional). */
 export const heroPhotos: { planter?: string; keychain?: string; tote?: string } = {
@@ -21,21 +26,21 @@ export const heroPhotos: { planter?: string; keychain?: string; tote?: string } 
 };
 
 export const keychains: Product[] = [
-  { name: "Wah Gwaan", price: 800 },
-  { name: "Yaad", price: 800 },
-  { name: "Likkle But Tallawah", price: 800 },
-  { name: "Nuh Watch Nuh Face", price: 800 },
-  { name: "Goodie", price: 800, photo: "/products/goodie.jpg" },
-  { name: "Mi Dear", price: 800, photo: "/products/mi-dear.jpg" },
-  { name: "Gweh", price: 800, photo: "/products/gweh.jpg" },
-  { name: "Maybe Later", price: 800 },
-  { name: "Low Battery", price: 800, photo: "/products/low-battery.jpg" },
-  { name: "I'm Cooked", price: 800, photo: "/products/im-cooked.jpg" },
-  { name: "Head in the Clouds", price: 800, photo: "/products/head-in-the-clouds.jpg" },
-  { name: "Island map", price: 800, photo: "/products/island-map.jpg" },
-  { name: "Domino", price: 700 },
-  { name: "Spinner", price: 1000 },
-  { name: "Bottle opener", price: 1000 },
+  { name: "Wah Gwaan", group: "Patois", price: 800 },
+  { name: "Yaad", group: "Patois", price: 800 },
+  { name: "Likkle But Tallawah", group: "Patois", price: 800 },
+  { name: "Nuh Watch Nuh Face", group: "Patois", price: 800 },
+  { name: "Goodie", group: "Patois", price: 800, photo: "/products/goodie.jpg" },
+  { name: "Mi Dear", group: "Patois", price: 800, photo: "/products/mi-dear.jpg" },
+  { name: "Gweh", group: "Patois", price: 800, photo: "/products/gweh.jpg" },
+  { name: "Maybe Later", group: "Mood", price: 800 },
+  { name: "Low Battery", group: "Mood", price: 800, photo: "/products/low-battery.jpg" },
+  { name: "I'm Cooked", group: "Mood", price: 800, photo: "/products/im-cooked.jpg" },
+  { name: "Head in the Clouds", group: "Mood", price: 800, photo: "/products/head-in-the-clouds.jpg" },
+  { name: "Island map", group: "Patois", price: 800, photo: "/products/island-map.jpg" },
+  { name: "Domino", group: "More", price: 700 },
+  { name: "Spinner", group: "More", price: 1000 },
+  { name: "Bottle opener", group: "More", price: 1000 },
 ];
 
 export const planter: Product = {

@@ -8,6 +8,7 @@ import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
 import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
   heroPhotos,
+  keychainGroups,
   keychains,
   nfc,
   phoneStand,
@@ -153,11 +154,20 @@ function Index() {
               <h2 className="font-display text-4xl md:text-5xl">Keychains</h2>
               <Eyebrow className="mt-3">3D printed · cute, fun text</Eyebrow>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-5">
-              {keychains.map((product) => (
-                <ProductCard key={product.name} product={product} />
-              ))}
-            </ul>
+            {keychainGroups.map((group) => {
+              const items = keychains.filter((product) => (product.group ?? "More") === group);
+              if (items.length === 0) return null;
+              return (
+                <div key={group} className="mt-12 first:mt-10">
+                  <h3 className="text-center font-display text-3xl md:text-4xl">{group}</h3>
+                  <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 lg:grid-cols-5">
+                    {items.map((product) => (
+                      <ProductCard key={product.name} product={product} />
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
             <div className="mt-10 flex justify-center">
               <OrderButton />
             </div>
