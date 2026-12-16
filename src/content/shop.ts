@@ -15,19 +15,24 @@ export type Product = {
 };
 
 /** Photos for the three arches at the top of the homepage (all optional). */
-export const heroPhotos: { planter?: string; keychain?: string; tote?: string } = {};
+export const heroPhotos: { planter?: string; keychain?: string; tote?: string } = {
+  planter: "/products/hero-planter.jpg",
+  keychain: "/products/hero-keychains.jpg",
+};
 
 export const keychains: Product[] = [
   { name: "Wah Gwaan", price: 800 },
   { name: "Yaad", price: 800 },
   { name: "Likkle But Tallawah", price: 800 },
   { name: "Nuh Watch Nuh Face", price: 800 },
-  { name: "Goodie", price: 800 },
-  { name: "Mi Dear", price: 800 },
-  { name: "Gweh", price: 800 },
+  { name: "Goodie", price: 800, photo: "/products/goodie.jpg" },
+  { name: "Mi Dear", price: 800, photo: "/products/mi-dear.jpg" },
+  { name: "Gweh", price: 800, photo: "/products/gweh.jpg" },
   { name: "Maybe Later", price: 800 },
-  { name: "Low Battery", price: 800 },
-  { name: "Island map", price: 800 },
+  { name: "Low Battery", price: 800, photo: "/products/low-battery.jpg" },
+  { name: "I'm Cooked", price: 800, photo: "/products/im-cooked.jpg" },
+  { name: "Head in the Clouds", price: 800, photo: "/products/head-in-the-clouds.jpg" },
+  { name: "Island map", price: 800, photo: "/products/island-map.jpg" },
   { name: "Domino", price: 700 },
   { name: "Spinner", price: 1000 },
   { name: "Bottle opener", price: 1000 },
@@ -37,6 +42,7 @@ export const planter: Product = {
   name: "Planters",
   price: 2500,
   description: "3D printed planters for your small and medium potted plants.",
+  photo: "/products/planter.jpg",
 };
 
 export const phoneStand: Product = {
