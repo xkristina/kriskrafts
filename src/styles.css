@@ -191,3 +191,95 @@
     scroll-padding-top: 6rem;
   }
 }
+
+/* ------------------------------------------------------------------
+ * Motion (keeps the Blend A palette, only adds quiet movement)
+ * ------------------------------------------------------------------ */
+
+@keyframes kk-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes kk-swing {
+  0% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(5deg);
+  }
+  55% {
+    transform: rotate(-3deg);
+  }
+  80% {
+    transform: rotate(1.5deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes kk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kk-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.kk-marquee {
+  animation: kk-marquee var(--marquee-speed, 38s) linear infinite;
+}
+.kk-marquee-wrap:hover .kk-marquee {
+  animation-play-state: paused;
+}
+.kk-rise {
+  animation: kk-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.kk-ripple {
+  animation: kk-ripple 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+/* Keychain swings gently from its ring when a card is hovered. */
+.kk-card:hover .kk-swing,
+.kk-card:focus-within .kk-swing {
+  transform-origin: 50% 8%;
+  animation: kk-swing 1.2s ease-in-out;
+}
+
+/* Scroll reveal: only hidden once JS has marked the page ready. */
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-marquee,
+  .kk-rise,
+  .kk-ripple,
+  .kk-card:hover .kk-swing {
+    animation: none !important;
+  }
+  .reveal-ready [data-reveal]:not(.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -14,6 +14,8 @@ type ArchPhotoProps = {
   /** "dome" is a gentler arch for wide photos. */
   shape?: "arch" | "dome";
   className?: string;
+  /** Extra classes on the <img>, e.g. hover zoom or swing. */
+  imgClassName?: string;
 };
 
 /** An arch-shaped photo frame. Set the size/aspect with `className`. */
@@ -25,6 +27,7 @@ export function ArchPhoto({
   priority = false,
   shape = "arch",
   className,
+  imgClassName,
 }: ArchPhotoProps) {
   const rounded = shape === "dome" ? "rounded-t-[50%_24%]" : "rounded-t-full";
 
@@ -37,7 +40,7 @@ export function ArchPhoto({
           width={720}
           height={900}
           {...(priority ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
-          className="size-full object-cover"
+          className={cn("size-full object-cover", imgClassName)}
         />
       </div>
     );

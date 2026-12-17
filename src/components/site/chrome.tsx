@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const pill =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "group/pill inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-[background-color,transform,box-shadow] duration-300 hover:-translate-y-px hover:shadow-[0_8px_20px_-12px_oklch(0.45_0.045_135/0.6)] active:translate-y-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /** A rounded button that opens an outside link (Instagram) in a new tab. */
 export function PillLink({
@@ -29,7 +29,8 @@ export function PillLink({
       className={cn(
         pill,
         variant === "solid" && "bg-primary text-primary-foreground hover:bg-primary/90",
-        variant === "outline" && "border border-foreground/30 text-foreground hover:bg-foreground/5",
+        variant === "outline" &&
+          "border border-foreground/30 text-foreground hover:bg-foreground/5",
         variant === "light" && "bg-background text-foreground hover:bg-background/90",
         className,
       )}
@@ -76,7 +77,12 @@ export function SiteHeader({ page }: { page: "home" | "thrift" }) {
           className="order-last col-span-2 -mx-4 mt-2 flex gap-5 overflow-x-auto px-4 pb-1 text-sm whitespace-nowrap md:order-none md:mx-0 md:mt-0 md:px-0 md:pb-0"
         >
           {homeNav.map((item) => (
-            <Link key={item.hash} to="/" hash={item.hash} className="py-1.5 hover:text-primary">
+            <Link
+              key={item.hash}
+              to="/"
+              hash={item.hash}
+              className="relative py-1.5 after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 hover:text-primary hover:after:scale-x-100"
+            >
               {item.label}
               {"soon" in item && item.soon && (
                 <span className="ml-1.5 rounded-full bg-lavender px-1.5 py-0.5 align-middle text-[0.6rem] font-medium uppercase tracking-[0.1em]">
