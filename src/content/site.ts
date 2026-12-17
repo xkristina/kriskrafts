@@ -56,11 +56,7 @@ export const about: { title: string; text: string; photo?: string } = {
 
 /** EDIT ME: small extra bits of text used by the decorations around the site. */
 export const flair = {
-  /** Text that spins around the round sticker in the hero. */
-  heroBadge: "Handmade · Kingston · Jamaica · ",
   /** Title on the card that lists keychains that aren't ready yet. */
   workbenchTitle: "On the print bed",
   workbenchText: "These designs are coming soon. Follow along on Instagram to catch the drop.",
-  /** Extra words in the scrolling strip under the hero (keychain names are added automatically). */
-  marqueeExtras: ["Handmade in Kingston", "Big personality"],
 };

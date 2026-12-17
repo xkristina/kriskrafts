@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Nfc, Search } from "lucide-react";
-import type { CSSProperties } from "react";
 
 import { ArchPhoto } from "@/components/site/ArchPhoto";
 import { Eyebrow, PillLink, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
 import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
-import { Marquee, delay, useScrollReveal } from "@/components/site/motion";
+import { Hero } from "@/components/site/Hero";
+import { delay, useScrollReveal } from "@/components/site/motion";
 import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
   availableFirst,
@@ -20,7 +20,7 @@ import {
   zipperPouch,
   type Product,
 } from "@/content/shop";
-import { about, flair, hero, market, orderSteps, site } from "@/content/site";
+import { about, flair, market, orderSteps, site } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
 
 const description =
@@ -47,18 +47,7 @@ const sampleSets: { design: ToteDesign; label: string }[] = [
   { design: "arches", label: "Sage arches" },
   { design: "hibiscus", label: "Hibiscus" },
 ];
-const heroArches = [
-  { label: "Planters", alt: "Planter", photo: heroPhotos.planter, tint: "bg-lavender-soft" },
-  { label: "Keychains", alt: "Keychains", photo: heroPhotos.keychain, tint: "bg-sage-soft" },
-  {
-    label: "Painted totes",
-    alt: "Hand-painted tote",
-    photo: heroPhotos.tote,
-    tint: "bg-lavender-soft",
-  },
-];
 const stepIcons = [Search, MessageCircle, MapPin];
-const marqueeWords = [...keychains.map((k) => k.name), ...flair.marqueeExtras];
 
 function OrderButton({ className, variant }: { className?: string; variant?: "solid" | "light" }) {
   return (
@@ -192,7 +181,6 @@ function KeychainGroup({ group }: { group: string }) {
 
 function Index() {
   useScrollReveal();
-  const lastLine = hero.headline.length - 1;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
@@ -200,97 +188,7 @@ function Index() {
       <SiteHeader page="home" />
       <main>
         {/* 1. Hero */}
-        <section className="relative overflow-hidden">
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pt-10 pb-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:px-8 md:pt-16 md:pb-24">
-            <div className="kk-rise">
-              <Eyebrow>{hero.eyebrow}</Eyebrow>
-              <h1 className="mt-4 font-display text-[3.4rem] leading-[0.98] tracking-tight md:text-7xl">
-                {hero.headline.map((line, index) => (
-                  <span key={line} className="block">
-                    {/* Space between lines so the text reads "makes. Big" (it is still two lines). */}
-                    {index > 0 && " "}
-                    {index === lastLine ? (
-                      <span className="italic text-primary">{line}</span>
-                    ) : (
-                      line
-                    )}
-                  </span>
-                ))}
-              </h1>
-              <p className="mt-7 max-w-md text-base text-muted-foreground md:text-lg">
-                {hero.text}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <OrderButton />
-                <a
-                  href="#keychains"
-                  className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium"
-                >
-                  <span className="underline decoration-foreground/30 underline-offset-4 transition-colors group-hover:decoration-primary">
-                    See the keychains
-                  </span>
-                  <ArrowRight
-                    className="size-4 rotate-90 transition-transform duration-300 group-hover:translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-            </div>
-
-            <div className="relative">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-[4%] top-0 h-[72%] rounded-t-full bg-sage-soft"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute top-[3%] right-[8%] size-12 rounded-full bg-clay/80 md:size-16"
-              />
-              <LeafSprig className="absolute -top-4 -right-1 h-28 w-14 rotate-12 text-foreground/70 md:h-36 md:w-18" />
-              <ul className="relative grid grid-cols-3 items-end gap-2.5 pt-14 md:gap-4 md:pt-20">
-                {heroArches.map((arch, i) => (
-                  <li
-                    key={arch.label}
-                    className="kk-rise"
-                    style={{ animationDelay: `${150 + i * 140}ms` } as CSSProperties}
-                  >
-                    <div className={i === 1 ? "md:-translate-y-6" : ""}>
-                      {arch.photo ? (
-                        <ArchPhoto
-                          photo={arch.photo}
-                          alt={arch.alt}
-                          priority
-                          className={`aspect-[3/5] w-full shadow-[0_24px_48px_-28px_oklch(0.21_0.012_110/0.7)] ${i === 1 ? "md:aspect-[3/5.6]" : ""}`}
-                          imgClassName="transition-[scale] duration-700 hover:scale-105"
-                        />
-                      ) : (
-                        <div
-                          className={`relative flex aspect-[3/5] w-full items-end justify-center overflow-hidden rounded-t-full ${arch.tint} shadow-[0_24px_48px_-28px_oklch(0.21_0.012_110/0.7)]`}
-                        >
-                          <ToteArt
-                            design="hibiscus"
-                            className="w-[118%] max-w-none translate-y-[6%]"
-                          />
-                          <span className="absolute top-[22%] rounded-full bg-lavender px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] md:text-[0.65rem]">
-                            Soon
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <p className="mt-3 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground md:text-xs">
-                      {arch.label}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* Scrolling name strip */}
-        <div className="border-y border-border py-3 text-xs uppercase tracking-[0.22em] text-muted-foreground md:py-4">
-          <Marquee items={marqueeWords} speed={60} separator="·" />
-        </div>
+        <Hero cta={<OrderButton />} />
 
         {/* 2. Keychains */}
         <section id="keychains" className="bg-secondary/60">

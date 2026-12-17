@@ -1,6 +1,4 @@
-import { useEffect, type CSSProperties, type ReactNode } from "react";
-
-import { cn } from "@/lib/utils";
+import { useEffect, type CSSProperties } from "react";
 
 /**
  * Turns on scroll reveal for every element with a `data-reveal` attribute.
@@ -37,41 +35,4 @@ export function useScrollReveal() {
 /** Stagger helper: `style={delay(i)}` on a `data-reveal` element. */
 export function delay(index: number, step = 70): CSSProperties {
   return { "--reveal-delay": `${index * step}ms` } as CSSProperties;
-}
-
-/** An endless scrolling strip of words. */
-export function Marquee({
-  items,
-  className,
-  speed = 38,
-  separator = "✦",
-}: {
-  items: readonly string[];
-  className?: string;
-  speed?: number;
-  separator?: ReactNode;
-}) {
-  const row = (hidden: boolean) => (
-    <ul aria-hidden={hidden || undefined} className="flex shrink-0 items-center">
-      {items.map((item, i) => (
-        <li key={`${item}-${i}`} className="flex items-center whitespace-nowrap">
-          <span className="px-5 md:px-7">{item}</span>
-          <span aria-hidden="true" className="text-[0.6em] opacity-70">
-            {separator}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-  return (
-    <div className={cn("kk-marquee-wrap overflow-hidden", className)}>
-      <div
-        className="kk-marquee flex w-max"
-        style={{ "--marquee-speed": `${speed}s` } as CSSProperties}
-      >
-        {row(false)}
-        {row(true)}
-      </div>
-    </div>
-  );
 }
