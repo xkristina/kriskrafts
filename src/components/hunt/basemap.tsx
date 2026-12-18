@@ -32,12 +32,14 @@ function TileLayer({
   const firstY = Math.floor((area.top - originY) / size);
   const lastY = Math.floor((area.top + area.height - originY) / size);
   const tiles = [];
-  for (let y = firstY; y <= lastY; y++) for (let x = firstX; x <= lastX; x++) tiles.push({ x, y });
+  const count = 2 ** zoom;
+  for (let y = Math.max(0, firstY); y <= Math.min(count - 1, lastY); y++)
+    for (let x = firstX; x <= lastX; x++) tiles.push({ x, y });
 
   return tiles.map(({ x, y }) => (
     <Tile
       key={`${basemap}/${zoom}/${x}/${y}`}
-      href={tileUrl(basemap, zoom, x, y)}
+      href={tileUrl(basemap, zoom, ((x % count) + count) % count, y)}
       x={originX + x * size}
       y={originY + y * size}
       size={size}
@@ -81,7 +83,7 @@ export function BasemapTiles({
   if (!ready) return null;
 
   const sharp = basemap === "satellite" && window.devicePixelRatio > 1 ? 0.6 : 0;
-  const zoom = Math.min(19, Math.max(16, Math.round(19 - Math.log2(unit) + sharp)));
+  const zoom = Math.min(19, Math.max(1, Math.round(19 - Math.log2(unit) + sharp)));
   return (
     <>
       {basemap === "satellite" && zoom > 17 && (

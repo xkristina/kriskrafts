@@ -6,26 +6,30 @@
 export type Point = { x: number; y: number };
 export type LatLng = { lat: number; lng: number };
 
+/** The middle of the grounds, for people who are still on their way. */
+export const CENTRE: Point = { x: 400, y: 600 };
+
 export const METRES_PER_UNIT = 0.28394;
 
 const ORIGIN = { lat: 18.0149, lng: -76.7899, x: 520, y: 535 };
-const UNITS_PER_LNG = 372827;
-const UNITS_PER_LAT = 392050;
+/** Map units are zoom-19 web map pixels, so real map tiles drop straight into place. */
+const WORLD = 256 * 2 ** 19;
+const UNITS_PER_LNG = WORLD / 360;
+const mercatorY = (lat: number) =>
+  ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD;
 
 export const project = ({ lat, lng }: LatLng): Point => ({
   x: ORIGIN.x + (lng - ORIGIN.lng) * UNITS_PER_LNG,
-  y: ORIGIN.y - (lat - ORIGIN.lat) * UNITS_PER_LAT,
+  y: ORIGIN.y + mercatorY(lat) - mercatorY(ORIGIN.lat),
 });
 
 export const unproject = ({ x, y }: Point): LatLng => ({
-  lat: ORIGIN.lat - (y - ORIGIN.y) / UNITS_PER_LAT,
+  lat:
+    (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y - ORIGIN.y + mercatorY(ORIGIN.lat))) / WORLD))) *
+      180) /
+    Math.PI,
   lng: ORIGIN.lng + (x - ORIGIN.x) / UNITS_PER_LNG,
 });
-
-/** Map units are zoom-19 web map pixels, so real map tiles drop straight into place. */
-const WORLD = 256 * 2 ** 19;
-const mercatorY = (lat: number) =>
-  ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD;
 
 /** The size of one web map tile in map units, and where tile 0,0 would sit. */
 export const tileRect = (zoom: number) => ({
@@ -34,8 +38,18 @@ export const tileRect = (zoom: number) => ({
   originY: ORIGIN.y - mercatorY(ORIGIN.lat),
 });
 
-export const distanceMetres = (a: Point, b: Point) =>
-  Math.hypot(a.x - b.x, a.y - b.y) * METRES_PER_UNIT;
+/** Distance over the ground, right from a few metres to the other side of the world. */
+export const distanceMetres = (from: Point, to: Point) => {
+  const a = unproject(from);
+  const b = unproject(to);
+  const radians = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * radians) / 2) ** 2 +
+    Math.cos(a.lat * radians) *
+      Math.cos(b.lat * radians) *
+      Math.sin(((b.lng - a.lng) * radians) / 2) ** 2;
+  return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
 
 const COMPASS = [
   "north",
@@ -154,56 +168,56 @@ export const places: Place[] = [
   {
     id: "south-lawn",
     name: "South Lawn",
-    note: "Market at the Lawn is here, 10am to 6pm. It's the big lawn at the corner of Hope and Waterloo Roads.",
+    note: "This is where the market is, 10am to 6pm. Big lawn, corner of Hope and Waterloo Roads. You can't miss it. Please don't miss it.",
     point: { x: 205, y: 850 },
     label: "below",
   },
   {
     id: "i-scream",
     name: "I-Scream",
-    note: "Devon House ice cream, on the north side by the car park.",
+    note: "On the north side, by the car park. Yes, you can stop for a scoop. We won't tell.",
     point: project({ lat: 18.0153925, lng: -76.7898705 }),
     label: "right",
   },
   {
     id: "bakery",
     name: "Bakery",
-    note: "Patties and pastries, on the east side of the courtyard.",
+    note: "East side of the courtyard. Follow your nose, then try to remember you're on a hunt.",
     point: project({ lat: 18.0150469, lng: -76.7898708 }),
     label: "right",
   },
   {
     id: "courtyard",
     name: "Courtyard",
-    note: "The garden in the middle of the shops, behind the mansion.",
+    note: "The garden in the middle of the shops, behind the mansion. Good for a breather and a nosy look around.",
     point: { x: 437, y: 492 },
     label: "left",
   },
   {
     id: "mansion",
     name: "Mansion",
-    note: "Devon House itself. You need a tour ticket to go inside.",
+    note: "The big fancy one. You need a tour ticket to go inside, and no, there's no tag in there.",
     point: { x: 481, y: 602 },
     label: "below",
   },
   {
     id: "east-lawn",
     name: "East Lawn",
-    note: "The quieter lawn by Kingsway, often used for private events.",
+    note: "The quiet lawn by Kingsway. If there's a wedding on, you're not invited.",
     point: { x: 690, y: 560 },
     label: "below",
   },
   {
     id: "car-park",
     name: "Car park",
-    note: "The large car park on the north side.",
+    note: "North side. Take a photo of where you parked. You'll thank us later.",
     point: { x: 440, y: 112 },
     label: "below",
   },
   {
     id: "fountain",
     name: "Fountain",
-    note: "In the front gardens, which may be closed to visitors. No tags are hidden here.",
+    note: "Pretty, but it's in the front gardens, which may be closed to visitors. No tags here, so leave the water alone.",
     point: { x: 462, y: 788 },
     label: "below",
     minor: true,
@@ -211,7 +225,7 @@ export const places: Place[] = [
   {
     id: "grog-shoppe",
     name: "Grog Shoppe",
-    note: "Restaurant on the west side of the mansion.",
+    note: "Restaurant on the west side of the mansion. Tag first, lunch after.",
     point: { x: 318, y: 577 },
     label: "left",
     minor: true,

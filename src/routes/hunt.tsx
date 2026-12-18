@@ -6,15 +6,17 @@ import { z } from "zod";
 import { HuntMap } from "@/components/hunt/HuntMap";
 import { Logo, PillLink, SiteFooter } from "@/components/site/chrome";
 import { InstagramIcon } from "@/components/site/decor";
-import { clues, hunt, huntConsolation, huntRules } from "@/content/hunt";
+import { clues, farAway, hunt, huntConsolation, huntCopy, huntRules } from "@/content/hunt";
 import { site } from "@/content/site";
 import {
+  CENTRE,
   directionTo,
   distanceMetres,
   places as basePlaces,
   project,
   unproject,
   type Place,
+  type Point,
 } from "@/lib/devon-house";
 import { cn } from "@/lib/utils";
 
@@ -102,6 +104,12 @@ function useLocation() {
   return { location, status, start };
 }
 
+const formatKm = (metres: number) => {
+  if (metres < 1000) return `${Math.round(metres / 10) * 10} m`;
+  const km = metres / 1000;
+  return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en")} km`;
+};
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 function countdown(milliseconds: number) {
@@ -119,7 +127,7 @@ function HuntPage() {
   const now = useNow();
   const { location, status, start } = useLocation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [focus, setFocus] = useState<{ point: { x: number; y: number } } | null>(null);
+  const [focus, setFocus] = useState<{ point: Point } | { everything: true } | null>(null);
 
   const me = useMemo(
     () => (location ? { ...project(location), accuracy: location.accuracy } : null),
@@ -127,7 +135,8 @@ function HuntPage() {
   );
   const selected = findPlace(selectedId);
   const metres = me && selected ? distanceMetres(me, selected.point) : null;
-  const nearby = me ? distanceMetres(me, { x: 400, y: 600 }) < 400 : false;
+  const away = me ? distanceMetres(me, CENTRE) : 0;
+  const nearby = me !== null && away < 400;
 
   const finished = now !== null && now >= Date.parse(hunt.end);
   const openCount = now === null ? 0 : clues.filter((clue) => now >= Date.parse(clue.at)).length;
@@ -143,12 +152,16 @@ function HuntPage() {
     if (move && place) setFocus({ point: place.point });
   };
 
+  /** At Devon House: zoom to them. Anywhere else: show them and Devon House together. */
+  const findMe = (at: Point, isNearby: boolean) =>
+    setFocus(isNearby ? { point: { x: at.x, y: at.y } } : { everything: true });
+
   // Once they turn location on, bring the map to them the first time.
   const centred = useRef(false);
   useEffect(() => {
-    if (!me || centred.current || !nearby) return;
+    if (!me || centred.current) return;
     centred.current = true;
-    setFocus({ point: { x: me.x, y: me.y } });
+    findMe(me, nearby);
   }, [me, nearby]);
 
   return (
@@ -193,14 +206,14 @@ function HuntPage() {
                           className="min-h-11 underline underline-offset-4"
                           onClick={() => select(hint.id, true)}
                         >
-                          Hint: the area is circled on the map
+                          {huntCopy.hintReady}
                         </button>
                       ) : (
-                        hintAt && `Map hint in ${countdown(hintAt - now)}`
+                        hintAt && `${huntCopy.hintSoon} ${countdown(hintAt - now)}`
                       )}
                       {next && (
                         <span className="block">
-                          Next clue in {countdown(Date.parse(next.at) - now)}
+                          {huntCopy.nextClue} {countdown(Date.parse(next.at) - now)}
                         </span>
                       )}
                     </p>
@@ -208,7 +221,7 @@ function HuntPage() {
                 ) : (
                   <>
                     <p>{hunt.intro}</p>
-                    <p className="mt-4 text-sm text-primary-foreground/85">First clue in</p>
+                    <p className="mt-4 text-sm text-primary-foreground/85">{huntCopy.countdown}</p>
                     <p className="font-display text-3xl tabular-nums">
                       {countdown(Date.parse(hunt.start) - now)}
                     </p>
@@ -238,10 +251,10 @@ function HuntPage() {
                     {metres !== null && me && (
                       <span className="font-normal text-muted-foreground">
                         {metres < 8
-                          ? " · you're here"
+                          ? ` · ${huntCopy.arrived}`
                           : metres < 1000
                             ? ` · about ${Math.round(metres / 5) * 5} m ${directionTo(me, selected.point)}`
-                            : ` · ${(metres / 1000).toFixed(1)} km away`}
+                            : ` · ${formatKm(metres)} away`}
                       </span>
                     )}
                   </p>
@@ -249,7 +262,7 @@ function HuntPage() {
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Tap a place to see what's there. Turn on your location to see how far you are.
+                  {status === "on" ? huntCopy.tapPromptLocated : huntCopy.tapPrompt}
                 </p>
               )}
             </div>
@@ -258,17 +271,17 @@ function HuntPage() {
               <button
                 type="button"
                 onClick={() => {
-                  if (status === "on" && me && nearby) setFocus({ point: { x: me.x, y: me.y } });
+                  if (status === "on" && me) findMe(me, nearby);
                   else start();
                 }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-background hover:bg-ink/90"
               >
                 <LocateFixed className="size-4" />
                 {status === "finding"
-                  ? "Finding you…"
+                  ? huntCopy.locating
                   : status === "on"
-                    ? "Centre on me"
-                    : "Show where I am"}
+                    ? huntCopy.locateAgain
+                    : huntCopy.locate}
               </button>
               <PillLink
                 variant="outline"
@@ -283,24 +296,13 @@ function HuntPage() {
             {status === "on" && location && (
               <p className="mt-2 text-sm text-muted-foreground">
                 {nearby
-                  ? `Your phone places you within about ${Math.round(location.accuracy)} m.`
-                  : "You're not at Devon House yet. Tap Directions to get here."}
+                  ? `${huntCopy.here} ${Math.round(location.accuracy)} m.`
+                  : `You're ${formatKm(away)} away. ${farAway.find((step) => away < step.underKm * 1000)?.text ?? ""}`}
               </p>
             )}
-            {status === "blocked" && (
-              <p className="mt-2 text-sm">
-                Location is blocked. If you opened this inside Instagram, open it in Safari or
-                Chrome instead, then allow location.
-              </p>
-            )}
-            {status === "unavailable" && (
-              <p className="mt-2 text-sm">
-                Your phone couldn't find your location. Step away from the buildings and try again.
-              </p>
-            )}
-            <p className="mt-2 text-xs text-muted-foreground">
-              Your location stays on your phone. We never see it.
-            </p>
+            {status === "blocked" && <p className="mt-2 text-sm">{huntCopy.blocked}</p>}
+            {status === "unavailable" && <p className="mt-2 text-sm">{huntCopy.notFound}</p>}
+            <p className="mt-2 text-xs text-muted-foreground">{huntCopy.privacy}</p>
           </div>
 
           <ul
@@ -344,7 +346,7 @@ function HuntPage() {
                       ) : (
                         <p className="flex items-center gap-2 text-muted-foreground">
                           <Lock className="size-4 shrink-0" aria-hidden="true" />
-                          Unlocks at {clue.time}
+                          {clue.locked}
                         </p>
                       )}
                     </li>

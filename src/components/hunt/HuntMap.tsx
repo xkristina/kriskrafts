@@ -1,9 +1,10 @@
 import { Minus, Plus, Maximize2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import { Attribution, BasemapTiles, basemaps, type Basemap } from "@/components/hunt/basemap";
 import {
   BOUNDS,
+  CENTRE,
   METRES_PER_UNIT,
   buildings,
   courtyard,
@@ -30,20 +31,52 @@ const STREET_LABELS = [
 ];
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-const maxWidth = (size: Size) => Math.max(BOUNDS.width, (BOUNDS.height * size.width) / size.height);
+/** Past this width the grounds are just a dot, so the map shows one Devon House pin. */
+const FAR_WIDTH = 4000;
 
-const fitAll = (size: Size): View => ({
-  x: BOUNDS.x + BOUNDS.width / 2,
-  y: BOUNDS.y + BOUNDS.height / 2,
-  width: maxWidth(size),
+type Area = { x: number; y: number; width: number; height: number };
+
+/** The grounds, stretched to include the visitor when they're somewhere else. */
+const reach = (me: Point | null): Area => {
+  if (!me) return BOUNDS;
+  const x = Math.min(BOUNDS.x, me.x);
+  const y = Math.min(BOUNDS.y, me.y);
+  return {
+    x,
+    y,
+    width: Math.max(BOUNDS.x + BOUNDS.width, me.x) - x,
+    height: Math.max(BOUNDS.y + BOUNDS.height, me.y) - y,
+  };
+};
+
+const widthFor = (area: Area, size: Size) =>
+  Math.max(area.width, (area.height * size.width) / size.height);
+
+const fit = (area: Area, size: Size, margin = 1): View => ({
+  x: area.x + area.width / 2,
+  y: area.y + area.height / 2,
+  width: widthFor(area, size) * margin,
 });
 
-/** Keeps the view on the grounds and within the zoom limits. `x`/`y` is the centre. */
-const limit = (view: View, size: Size): View => ({
-  width: clamp(view.width, MIN_WIDTH, maxWidth(size)),
-  x: clamp(view.x, BOUNDS.x, BOUNDS.x + BOUNDS.width),
-  y: clamp(view.y, BOUNDS.y, BOUNDS.y + BOUNDS.height),
+const fitAll = (size: Size) => fit(BOUNDS, size);
+
+/** Keeps the view within reach and within the zoom limits. `x`/`y` is the centre. */
+const limit = (view: View, size: Size, area: Area): View => ({
+  width: clamp(view.width, MIN_WIDTH, widthFor(area, size) * (area === BOUNDS ? 1 : 1.9)),
+  x: clamp(view.x, area.x, area.x + area.width),
+  y: clamp(view.y, area.y, area.y + area.height),
 });
+
+/** A round number of metres that makes a readable scale bar. */
+const scaleBar = (metresPerPixel: number) => {
+  const target = metresPerPixel * 90;
+  const power = 10 ** Math.floor(Math.log10(target));
+  const metres = ([5, 2, 1].find((step) => step * power <= target) ?? 1) * power;
+  return {
+    pixels: metres / metresPerPixel,
+    label: metres >= 1000 ? `${metres / 1000} km` : `${metres} m`,
+  };
+};
 
 export function HuntMap({
   places,
@@ -58,8 +91,8 @@ export function HuntMap({
   onSelect: (id: string) => void;
   me: (Point & { accuracy: number }) | null;
   hint: Point | null;
-  /** Changing this object moves the map to its point. */
-  focus: { point: Point } | null;
+  /** Changing this object moves the map: to its point, or out until you and the grounds both show. */
+  focus: { point: Point } | { everything: true } | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ width: 360, height: 440 });
@@ -68,6 +101,9 @@ export function HuntMap({
   const touched = useRef(false);
   const pointers = useRef(new Map<number, Point>());
   const dragged = useRef(0);
+  const area = useMemo(() => reach(me), [me]);
+  const latest = useRef({ size, area });
+  latest.current = { size, area };
 
   useEffect(() => {
     const element = box.current;
@@ -76,7 +112,9 @@ export function HuntMap({
       if (!entry || entry.contentRect.width === 0) return;
       const next = { width: entry.contentRect.width, height: entry.contentRect.height };
       setSize(next);
-      setView((current) => (touched.current ? limit(current, next) : fitAll(next)));
+      setView((current) =>
+        touched.current ? limit(current, next, latest.current.area) : fitAll(next),
+      );
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -106,7 +144,7 @@ export function HuntMap({
     (factor: number, at: Point = { x: size.width / 2, y: size.height / 2 }) => {
       touched.current = true;
       setView((current) => {
-        const width = clamp(current.width * factor, MIN_WIDTH, maxWidth(size));
+        const width = limit({ ...current, width: current.width * factor }, size, area).width;
         const change = (current.width - width) / size.width;
         return limit(
           {
@@ -115,10 +153,11 @@ export function HuntMap({
             y: current.y + (at.y - size.height / 2) * change,
           },
           size,
+          area,
         );
       });
     },
-    [size],
+    [size, area],
   );
 
   // React attaches wheel listeners as passive, so this one is added by hand.
@@ -141,7 +180,8 @@ export function HuntMap({
   useEffect(() => {
     if (!focus) return;
     touched.current = true;
-    setView((current) => ({ ...focus.point, width: Math.min(current.width, 520) }));
+    if ("everything" in focus) setView(fit(latest.current.area, latest.current.size, 1.7));
+    else setView((current) => ({ ...focus.point, width: Math.min(current.width, 520) }));
   }, [focus]);
 
   const unit = view.width / size.width;
@@ -182,6 +222,7 @@ export function HuntMap({
           y: current.y - (next.y - previous.y) * unit,
         },
         size,
+        area,
       ),
     );
   };
@@ -192,6 +233,10 @@ export function HuntMap({
 
   const height = view.width * (size.height / size.width);
   const zoomedIn = view.width < 720;
+  const far = view.width > FAR_WIDTH;
+  // The drawing only covers the grounds, so zoomed out it needs the street map behind it.
+  const backdrop = basemap === "drawn" && far ? "street" : basemap;
+  const scale = scaleBar(METRES_PER_UNIT * unit);
   const control =
     "grid size-11 place-items-center bg-card text-foreground hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
@@ -250,9 +295,9 @@ export function HuntMap({
         ))}
         <polygon points={mansion} className="fill-clay" />
 
-        {basemap !== "drawn" && (
+        {backdrop !== "drawn" && (
           <BasemapTiles
-            basemap={basemap}
+            basemap={backdrop}
             unit={unit}
             area={{
               left: view.x - view.width / 2,
@@ -262,7 +307,7 @@ export function HuntMap({
             }}
           />
         )}
-        {basemap === "satellite" && (
+        {basemap === "satellite" && !far && (
           <polygon
             points={property}
             fill="none"
@@ -272,7 +317,7 @@ export function HuntMap({
           />
         )}
 
-        {(basemap === "street" ? [] : STREET_LABELS).map((street) => (
+        {(basemap === "street" || far ? [] : STREET_LABELS).map((street) => (
           <text
             key={street.name}
             transform={`translate(${street.x} ${street.y}) rotate(${street.turn})`}
@@ -292,7 +337,7 @@ export function HuntMap({
           </text>
         ))}
 
-        {hint && (
+        {hint && !far && (
           <circle
             cx={hint.x}
             cy={hint.y}
@@ -303,7 +348,56 @@ export function HuntMap({
           />
         )}
 
-        {places.map((place) => {
+        {me && far && (
+          <line
+            x1={me.x}
+            y1={me.y}
+            x2={CENTRE.x}
+            y2={CENTRE.y}
+            strokeWidth={3.5 * unit}
+            strokeDasharray={`${2 * unit} ${9 * unit}`}
+            strokeLinecap="round"
+            className={basemap === "satellite" ? "stroke-background" : "stroke-ink"}
+          />
+        )}
+        {far && (
+          <g
+            role="button"
+            tabIndex={0}
+            aria-label="Devon House. Zoom in to the grounds"
+            className="cursor-pointer focus-visible:outline-hidden [&:focus-visible>circle]:stroke-ink"
+            onClick={() => dragged.current <= 6 && setView(fitAll(size))}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              setView(fitAll(size));
+            }}
+          >
+            <circle cx={CENTRE.x} cy={CENTRE.y} r={22 * unit} fill="transparent" />
+            <circle
+              cx={CENTRE.x}
+              cy={CENTRE.y}
+              r={9 * unit}
+              strokeWidth={2.5 * unit}
+              className="fill-ink stroke-card"
+            />
+            <text
+              x={CENTRE.x}
+              y={CENTRE.y + 22 * unit}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={13 * unit}
+              strokeWidth={3.5 * unit}
+              paintOrder="stroke"
+              strokeLinejoin="round"
+              className="fill-ink stroke-background/90 font-semibold"
+            >
+              Devon House
+            </text>
+          </g>
+        )}
+
+        {(far ? [] : places).map((place) => {
           const selected = place.id === selectedId;
           const labelled = selected || !place.minor || zoomedIn;
           const radius = (selected ? 9 : 6.5) * unit;
@@ -376,6 +470,21 @@ export function HuntMap({
               strokeWidth={3 * unit}
               className="fill-[oklch(0.55_0.19_255)] stroke-white"
             />
+            {far && (
+              <text
+                x={me.x}
+                y={me.y + 21 * unit}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={13 * unit}
+                strokeWidth={3.5 * unit}
+                paintOrder="stroke"
+                strokeLinejoin="round"
+                className="fill-ink stroke-background/90 font-semibold"
+              >
+                You
+              </text>
+            )}
           </g>
         )}
       </svg>
@@ -425,8 +534,8 @@ export function HuntMap({
       </div>
 
       <div className="pointer-events-none absolute bottom-1.5 left-2 rounded bg-background/85 px-1.5 pt-1 text-[0.65rem] text-ink">
-        <div className="border-b-2 border-ink" style={{ width: 50 / METRES_PER_UNIT / unit }} />
-        50 m
+        <div className="border-b-2 border-ink" style={{ width: scale.pixels }} />
+        {scale.label}
       </div>
       <Attribution basemap={basemap} />
     </div>
