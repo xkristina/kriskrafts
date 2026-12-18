@@ -22,6 +22,18 @@ export const unproject = ({ x, y }: Point): LatLng => ({
   lng: ORIGIN.lng + (x - ORIGIN.x) / UNITS_PER_LNG,
 });
 
+/** Map units are zoom-19 web map pixels, so real map tiles drop straight into place. */
+const WORLD = 256 * 2 ** 19;
+const mercatorY = (lat: number) =>
+  ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * WORLD;
+
+/** The size of one web map tile in map units, and where tile 0,0 would sit. */
+export const tileRect = (zoom: number) => ({
+  size: 256 * 2 ** (19 - zoom),
+  originX: ORIGIN.x - ((ORIGIN.lng + 180) / 360) * WORLD,
+  originY: ORIGIN.y - mercatorY(ORIGIN.lat),
+});
+
 export const distanceMetres = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y) * METRES_PER_UNIT;
 
@@ -49,12 +61,16 @@ export const property =
 
 /** Public streets around the property. */
 export const streets = [
-  { name: "Waterloo Road", points: "-240,-20 -236,78 -213,370 -156,580 -107,740 80,1190 170,1410" },
+  {
+    name: "Waterloo Road",
+    points: "-262,-620 -236,78 -213,370 -156,580 -107,740 80,1190 330,1800",
+  },
   {
     name: "Hope Road",
-    points: "-387,1415 83,1195 458,988 553,910 812,680 870,605 1040,470 1200,345",
+    points:
+      "-1200,1790 -387,1415 83,1195 458,988 553,910 812,680 870,605 1040,470 1200,345 1900,-200",
   },
-  { name: "Kingsway", points: "640,-160 700,90 790,380 862,600" },
+  { name: "Kingsway", points: "500,-740 700,90 790,380 862,600" },
 ];
 
 /** Driveways and car park lanes inside the grounds. */

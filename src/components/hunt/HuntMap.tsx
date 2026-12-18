@@ -1,6 +1,7 @@
 import { Minus, Plus, Maximize2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 
+import { Attribution, BasemapTiles, basemaps, type Basemap } from "@/components/hunt/basemap";
 import {
   BOUNDS,
   METRES_PER_UNIT,
@@ -21,6 +22,12 @@ type View = { x: number; y: number; width: number };
 type Size = { width: number; height: number };
 
 const MIN_WIDTH = 220;
+const BASEMAP_KEY = "kk-hunt-basemap";
+const STREET_LABELS = [
+  { name: "Waterloo Road", x: -58, y: 850, turn: 67 },
+  { name: "Hope Road", x: 300, y: 1082, turn: -29 },
+  { name: "Kingsway", x: 762, y: 290, turn: 73 },
+];
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const maxWidth = (size: Size) => Math.max(BOUNDS.width, (BOUNDS.height * size.width) / size.height);
@@ -57,6 +64,7 @@ export function HuntMap({
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ width: 360, height: 440 });
   const [view, setView] = useState<View>(() => fitAll({ width: 360, height: 440 }));
+  const [basemap, setBasemap] = useState<Basemap>("satellite");
   const touched = useRef(false);
   const pointers = useRef(new Map<number, Point>());
   const dragged = useRef(0);
@@ -73,6 +81,25 @@ export function HuntMap({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(BASEMAP_KEY);
+      const known = basemaps.find((option) => option.id === saved);
+      if (known) setBasemap(known.id);
+    } catch {
+      // Storage blocked (e.g. private mode): keep the satellite view.
+    }
+  }, []);
+
+  const chooseBasemap = (next: Basemap) => {
+    setBasemap(next);
+    try {
+      window.localStorage.setItem(BASEMAP_KEY, next);
+    } catch {
+      // Ignore: the choice just won't be remembered.
+    }
+  };
 
   /** Zooms while keeping the map under `at` (pixels from the corner) in place. */
   const zoom = useCallback(
@@ -223,18 +250,43 @@ export function HuntMap({
         ))}
         <polygon points={mansion} className="fill-clay" />
 
-        {[
-          { name: "Waterloo Road", x: -58, y: 850, turn: 67 },
-          { name: "Hope Road", x: 300, y: 1082, turn: -29 },
-          { name: "Kingsway", x: 762, y: 290, turn: 73 },
-        ].map((street) => (
+        {basemap !== "drawn" && (
+          <BasemapTiles
+            basemap={basemap}
+            unit={unit}
+            area={{
+              left: view.x - view.width / 2,
+              top: view.y - height / 2,
+              width: view.width,
+              height,
+            }}
+          />
+        )}
+        {basemap === "satellite" && (
+          <polygon
+            points={property}
+            fill="none"
+            strokeWidth={2 * unit}
+            strokeDasharray={`${8 * unit} ${5 * unit}`}
+            className="stroke-background/80"
+          />
+        )}
+
+        {(basemap === "street" ? [] : STREET_LABELS).map((street) => (
           <text
             key={street.name}
             transform={`translate(${street.x} ${street.y}) rotate(${street.turn})`}
             fontSize={clamp(11 * unit, 8, 26)}
             textAnchor="middle"
             dominantBaseline="middle"
-            className="fill-muted-foreground"
+            strokeWidth={3 * unit}
+            paintOrder="stroke"
+            strokeLinejoin="round"
+            className={
+              basemap === "satellite"
+                ? "fill-background stroke-ink/70"
+                : "fill-muted-foreground stroke-transparent"
+            }
           >
             {street.name}
           </text>
@@ -348,22 +400,35 @@ export function HuntMap({
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-3 text-xs text-ink">
-        <div
-          className="mb-1 border-b-2 border-ink"
-          style={{ width: 50 / METRES_PER_UNIT / unit }}
-        />
+      <div
+        data-map-control
+        role="group"
+        aria-label="Map style"
+        className="absolute top-3 left-3 flex divide-x divide-border overflow-hidden rounded-xl shadow-md"
+      >
+        {basemaps.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            aria-pressed={basemap === option.id}
+            onClick={() => chooseBasemap(option.id)}
+            className={cn(
+              "min-h-11 px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset",
+              basemap === option.id
+                ? "bg-ink text-background"
+                : "bg-card text-foreground hover:bg-secondary",
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-1.5 left-2 rounded bg-background/85 px-1.5 pt-1 text-[0.65rem] text-ink">
+        <div className="border-b-2 border-ink" style={{ width: 50 / METRES_PER_UNIT / unit }} />
         50 m
       </div>
-      <a
-        data-map-control
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="absolute right-2 bottom-1.5 rounded bg-background/80 px-1.5 py-0.5 text-[0.65rem] text-muted-foreground"
-      >
-        © OpenStreetMap contributors
-      </a>
+      <Attribution basemap={basemap} />
     </div>
   );
 }

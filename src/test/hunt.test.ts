@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { clues, hunt } from "@/content/hunt";
-import { BOUNDS, directionTo, distanceMetres, places, project, unproject } from "@/lib/devon-house";
+import {
+  BOUNDS,
+  directionTo,
+  distanceMetres,
+  places,
+  project,
+  tileRect,
+  unproject,
+} from "@/lib/devon-house";
 
 describe("Devon House map", () => {
   it("converts GPS to map units and back", () => {
@@ -19,6 +27,14 @@ describe("Devon House map", () => {
     expect(distanceMetres(a, b)).toBeLessThan(112);
     expect(directionTo(a, b)).toBe("north");
     expect(directionTo(b, a)).toBe("south");
+  });
+
+  it("lines real map tiles up with the drawing", () => {
+    // Tile 19/150310/235464 covers the mansion.
+    const { size, originX, originY } = tileRect(19);
+    expect(size).toBe(256);
+    expect(originX + 150310 * size).toBeCloseTo(365.8, 0);
+    expect(originY + 235464 * size).toBeCloseTo(376.7, 0);
   });
 
   it("keeps every place on the map", () => {
