@@ -14,9 +14,7 @@ export const hunt = {
   date: "Sunday, Dec 20",
   start: "2026-12-20T11:00:00-05:00",
   end: "2026-12-20T17:00:00-05:00",
-  intro:
-    "5 gold tags are hiding around Devon House. Find one, bring it to our booth and a free keychain is yours.",
-  finished: "That's a wrap! Big up everybody who played. Come say hi at the booth until 6pm.",
+  finished: "Big up everybody who played. Come say hi at the booth until 6pm.",
   /** Minutes after a clue drops before its area lights up on the map. */
   hintAfterMinutes: 20,
   /**
@@ -92,22 +90,67 @@ export const farAway: { underKm: number; text: string }[] = [
   { underKm: Infinity, text: "You're going to need a flight and a very good excuse." },
 ];
 
-/** EDIT ME: small bits of text around the map. */
+/** EDIT ME: the keychains people can choose to hunt for. Take one out if it sells out. */
+export const prizes = [
+  { name: "I'm Cooked", photo: "/products/im-cooked.jpg" },
+  { name: "Low Battery", photo: "/products/low-battery.jpg" },
+  { name: "Gweh", photo: "/products/gweh.jpg" },
+  { name: "Goodie", photo: "/products/goodie.jpg" },
+  { name: "Mi Dear", photo: "/products/mi-dear.jpg" },
+  { name: "Head in the Clouds", photo: "/products/head-in-the-clouds.jpg" },
+  { name: "Island map", photo: "/products/island-map.jpg" },
+];
+
+/** EDIT ME: how wide the hiding area is around each spot, in metres. The South Lawn is big. */
+export const areaMetres: Record<HuntPlaceId, number> = {
+  "south-lawn": 45,
+  courtyard: 10,
+  bakery: 10,
+  "i-scream": 10,
+  booth: 10,
+};
+
+/** EDIT ME: the warmer/colder meter, from furthest to closest. */
+export const heatCopy = [
+  { label: "Freezing", text: "Bring a jacket. You're nowhere near it." },
+  { label: "Cold", text: "Keep walking. Not that way. Maybe that way." },
+  { label: "Warm", text: "Now we're talking." },
+  { label: "Hot", text: "Slow down and look around!" },
+  { label: "On fire", text: "Stop right there. Look low." },
+];
+
+/** EDIT ME: the rest of the text in the hunt. */
 export const huntCopy = {
+  introTitle: "Win a free keychain",
+  introText:
+    "5 gold tags are hiding around Devon House. Find one and it's yours. Which one do you want?",
+  introLocation:
+    "We'll ask for your location so we can say warmer or colder. It never leaves your phone.",
   countdown: "First clue drops in",
-  hintSoon: "Stuck? Map hint in",
-  hintReady: "Fine, here's a hint. It's circled on the map",
-  nextClue: "Next clue in",
-  tapPrompt:
-    "Tap a pin to see what's there. Turn on your location and we'll point you the right way.",
-  tapPromptLocated: "Tap a pin to see what's there and how far you have to walk.",
-  locate: "Show where I am",
+  waiting: "Have a nosy around the map while you wait.",
+  remind: "Remind me",
+  share: "Bring a friend",
+  shareText:
+    "There's a treasure hunt at Devon House on Sunday. Find a gold tag, win a free keychain!",
+  shared: "Link copied. Go cause trouble.",
+  warmer: "Turn on warmer / colder",
   locating: "Looking for you…",
-  locateAgain: "Find me again",
-  arrived: "you're standing on it!",
-  here: "You made it! Your phone puts you within about",
+  foundButton: "I found a tag!",
+  confirmTitle: "Gold tag in your hand?",
+  confirmText: "We'll be checking at the booth, so no funny business.",
+  confirmYes: "Yes, I have it!",
+  confirmNo: "Not yet",
+  wonTitle: "You found it!",
+  wonText: "Bring your gold tag to the Kris Krafts booth by 5pm",
+  booth: "Take me to the booth",
+  shareWin: "Brag about it",
+  winText: "I found a gold tag in the Kris Krafts treasure hunt at Devon House!",
+  undo: "Oops, I don't have a tag",
+  hintSoon: "Map hint in",
+  hintReady: "Stuck? Show me the area",
+  taken: "Been looking a while? Check our Story to see if it's been found.",
   blocked:
-    "We can't see you. If you opened this inside Instagram, open it in Safari or Chrome instead, then allow location.",
-  notFound: "You're hiding better than our tags. Step out into the open and try again.",
-  privacy: "Your location stays on your device. We're nosy, but not that nosy.",
+    "We can't see you. If you opened this inside Instagram, open it in Safari or Chrome, then allow location.",
+  notFound: "You're hiding better than our tags. Step into the open and try again.",
+  privacy: "Your location stays on your phone. We're nosy, but not that nosy.",
 };

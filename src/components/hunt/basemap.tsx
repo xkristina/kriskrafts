@@ -98,18 +98,18 @@ export function Attribution({ basemap }: { basemap: Basemap }) {
   return (
     <p
       data-map-control
-      className="absolute right-2 bottom-1.5 max-w-[60%] rounded bg-background/85 px-1.5 py-0.5 text-right text-[0.65rem] leading-tight text-muted-foreground"
+      className="absolute right-2 bottom-7 rounded bg-background/85 px-1.5 py-0.5 text-[0.6rem] leading-tight whitespace-nowrap text-muted-foreground md:bottom-1.5"
     >
       {basemap === "satellite" && (
         <>
           <a href="https://www.esri.com" target="_blank" rel="noopener noreferrer">
             Powered by Esri
           </a>
-          {" · Esri, Vantor, Earthstar Geographics, GIS User Community · "}
+          {", Vantor · "}
         </>
       )}
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
-        © OpenStreetMap contributors
+        © OpenStreetMap
       </a>
     </p>
   );

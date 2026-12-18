@@ -1,4 +1,4 @@
-import { Minus, Plus, Maximize2 } from "lucide-react";
+import { Check, Layers, LocateFixed, Maximize2, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import { Attribution, BasemapTiles, basemaps, type Basemap } from "@/components/hunt/basemap";
@@ -85,6 +85,9 @@ export function HuntMap({
   me,
   hint,
   focus,
+  onLocate,
+  locating,
+  onExplore,
 }: {
   places: Place[];
   selectedId: string | null;
@@ -93,17 +96,53 @@ export function HuntMap({
   hint: Point | null;
   /** Changing this object moves the map: to its point, or out until you and the grounds both show. */
   focus: { point: Point } | { everything: true } | null;
+  onLocate: () => void;
+  locating: boolean;
+  /** Called when someone drags the map themselves. */
+  onExplore: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ width: 360, height: 440 });
   const [view, setView] = useState<View>(() => fitAll({ width: 360, height: 440 }));
   const [basemap, setBasemap] = useState<Basemap>("satellite");
+  const [choosing, setChoosing] = useState(false);
   const touched = useRef(false);
+  const flight = useRef(0);
+  const lastTap = useRef({ time: 0, x: 0, y: 0 });
   const pointers = useRef(new Map<number, Point>());
   const dragged = useRef(0);
   const area = useMemo(() => reach(me), [me]);
   const latest = useRef({ size, area });
   latest.current = { size, area };
+
+  const current = useRef(view);
+  current.current = view;
+
+  /** Glides the map to a new view. Very long trips just jump, so the tiles can keep up. */
+  const glideTo = useCallback((to: View) => {
+    touched.current = true;
+    cancelAnimationFrame(flight.current);
+    const from = current.current;
+    const ratio = to.width / from.width;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || ratio > 6 || ratio < 1 / 6) {
+      setView(to);
+      return;
+    }
+    const began = performance.now();
+    const step = (time: number) => {
+      const progress = clamp((time - began) / 450, 0, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      setView({
+        x: from.x + (to.x - from.x) * eased,
+        y: from.y + (to.y - from.y) * eased,
+        width: from.width * ratio ** eased,
+      });
+      if (progress < 1) flight.current = requestAnimationFrame(step);
+    };
+    flight.current = requestAnimationFrame(step);
+  }, []);
+  useEffect(() => () => cancelAnimationFrame(flight.current), []);
 
   useEffect(() => {
     const element = box.current;
@@ -139,25 +178,29 @@ export function HuntMap({
     }
   };
 
-  /** Zooms while keeping the map under `at` (pixels from the corner) in place. */
-  const zoom = useCallback(
-    (factor: number, at: Point = { x: size.width / 2, y: size.height / 2 }) => {
-      touched.current = true;
-      setView((current) => {
-        const width = limit({ ...current, width: current.width * factor }, size, area).width;
-        const change = (current.width - width) / size.width;
-        return limit(
-          {
-            width,
-            x: current.x + (at.x - size.width / 2) * change,
-            y: current.y + (at.y - size.height / 2) * change,
-          },
-          size,
-          area,
-        );
-      });
+  /** Where the map ends up after zooming around `at` (pixels from the corner). */
+  const zoomed = useCallback(
+    (from: View, factor: number, at: Point = { x: size.width / 2, y: size.height / 2 }): View => {
+      const width = limit({ ...from, width: from.width * factor }, size, area).width;
+      const change = (from.width - width) / size.width;
+      return limit(
+        {
+          width,
+          x: from.x + (at.x - size.width / 2) * change,
+          y: from.y + (at.y - size.height / 2) * change,
+        },
+        size,
+        area,
+      );
     },
     [size, area],
+  );
+  const zoom = useCallback(
+    (factor: number, at: Point) => {
+      touched.current = true;
+      setView((from) => zoomed(from, factor, at));
+    },
+    [zoomed],
   );
 
   // React attaches wheel listeners as passive, so this one is added by hand.
@@ -165,7 +208,6 @@ export function HuntMap({
     const element = box.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const rect = element.getBoundingClientRect();
       zoom(event.deltaY > 0 ? 1.15 : 0.87, {
@@ -180,14 +222,16 @@ export function HuntMap({
   useEffect(() => {
     if (!focus) return;
     touched.current = true;
-    if ("everything" in focus) setView(fit(latest.current.area, latest.current.size, 1.7));
-    else setView((current) => ({ ...focus.point, width: Math.min(current.width, 520) }));
-  }, [focus]);
+    if ("everything" in focus) glideTo(fit(latest.current.area, latest.current.size, 1.7));
+    else glideTo({ ...focus.point, width: Math.min(current.current.width, 520) });
+  }, [focus, glideTo]);
 
   const unit = view.width / size.width;
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest("[data-map-control]")) return;
+    cancelAnimationFrame(flight.current);
+    setChoosing(false);
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 1) dragged.current = 0;
   };
@@ -199,7 +243,10 @@ export function HuntMap({
     const other = [...pointers.current].find(([id]) => id !== event.pointerId)?.[1];
     pointers.current.set(event.pointerId, next);
     dragged.current += Math.hypot(next.x - previous.x, next.y - previous.y);
-    if (dragged.current > 6) box.current?.setPointerCapture(event.pointerId);
+    if (dragged.current > 6) {
+      box.current?.setPointerCapture(event.pointerId);
+      onExplore();
+    }
 
     if (other) {
       const before = Math.hypot(previous.x - other.x, previous.y - other.y);
@@ -228,7 +275,17 @@ export function HuntMap({
   };
 
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
-    pointers.current.delete(event.pointerId);
+    if (!pointers.current.delete(event.pointerId) || event.type !== "pointerup") return;
+    if (dragged.current > 6) return;
+    // Double tap zooms in, for anyone holding their phone with one hand.
+    const tap = { time: event.timeStamp, x: event.clientX, y: event.clientY };
+    const previous = lastTap.current;
+    lastTap.current = tap;
+    if (tap.time - previous.time > 300 || Math.hypot(tap.x - previous.x, tap.y - previous.y) > 30)
+      return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    glideTo(zoomed(current.current, 0.5, { x: tap.x - rect.left, y: tap.y - rect.top }));
+    lastTap.current = { time: 0, x: 0, y: 0 };
   };
 
   const height = view.width * (size.height / size.width);
@@ -243,7 +300,7 @@ export function HuntMap({
   return (
     <div
       ref={box}
-      className="relative h-[60svh] min-h-96 touch-none overflow-hidden bg-sand select-none md:h-[36rem]"
+      className="relative size-full touch-none overflow-hidden bg-sand select-none"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
@@ -366,11 +423,11 @@ export function HuntMap({
             tabIndex={0}
             aria-label="Devon House. Zoom in to the grounds"
             className="cursor-pointer focus-visible:outline-hidden [&:focus-visible>circle]:stroke-ink"
-            onClick={() => dragged.current <= 6 && setView(fitAll(size))}
+            onClick={() => dragged.current <= 6 && glideTo(fitAll(size))}
             onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
               event.preventDefault();
-              setView(fitAll(size));
+              glideTo(fitAll(size));
             }}
           >
             <circle cx={CENTRE.x} cy={CENTRE.y} r={22 * unit} fill="transparent" />
@@ -456,24 +513,20 @@ export function HuntMap({
         })}
 
         {me && (
-          <g aria-hidden="true">
+          <g
+            aria-hidden="true"
+            className="motion-safe:transition-transform motion-safe:duration-700"
+            style={{ transform: `translate(${me.x}px, ${me.y}px)` }}
+          >
+            <circle r={me.accuracy / METRES_PER_UNIT} className="fill-[oklch(0.6_0.17_255)]/15" />
             <circle
-              cx={me.x}
-              cy={me.y}
-              r={me.accuracy / METRES_PER_UNIT}
-              className="fill-[oklch(0.6_0.17_255)]/15"
-            />
-            <circle
-              cx={me.x}
-              cy={me.y}
               r={8 * unit}
               strokeWidth={3 * unit}
               className="fill-[oklch(0.55_0.19_255)] stroke-white"
             />
             {far && (
               <text
-                x={me.x}
-                y={me.y + 21 * unit}
+                y={21 * unit}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize={13 * unit}
@@ -489,51 +542,78 @@ export function HuntMap({
         )}
       </svg>
 
-      <div
-        data-map-control
-        className="absolute top-3 right-3 flex flex-col divide-y divide-border overflow-hidden rounded-xl shadow-md"
-      >
-        <button type="button" aria-label="Zoom in" className={control} onClick={() => zoom(0.65)}>
-          <Plus className="size-5" />
-        </button>
-        <button type="button" aria-label="Zoom out" className={control} onClick={() => zoom(1.5)}>
-          <Minus className="size-5" />
+      <div data-map-control className="absolute top-3 right-3 flex flex-col gap-2">
+        <button
+          type="button"
+          aria-label="Show where I am"
+          className={cn(control, "rounded-full shadow-md")}
+          onClick={onLocate}
+        >
+          <LocateFixed className={cn("size-5", locating && "motion-safe:animate-spin")} />
         </button>
         <button
           type="button"
-          aria-label="Show the whole map"
-          className={control}
-          onClick={() => setView(fitAll(size))}
+          aria-label="Show all of Devon House"
+          className={cn(control, "rounded-full shadow-md")}
+          onClick={() => glideTo(fitAll(size))}
         >
-          <Maximize2 className="size-4" />
+          <Maximize2 className="size-4.5" />
         </button>
-      </div>
-
-      <div
-        data-map-control
-        role="group"
-        aria-label="Map style"
-        className="absolute top-3 left-3 flex divide-x divide-border overflow-hidden rounded-xl shadow-md"
-      >
-        {basemaps.map((option) => (
+        <div className="relative">
           <button
-            key={option.id}
             type="button"
-            aria-pressed={basemap === option.id}
-            onClick={() => chooseBasemap(option.id)}
-            className={cn(
-              "min-h-11 px-3.5 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset",
-              basemap === option.id
-                ? "bg-ink text-background"
-                : "bg-card text-foreground hover:bg-secondary",
-            )}
+            aria-label="Change map style"
+            aria-expanded={choosing}
+            className={cn(control, "rounded-full shadow-md")}
+            onClick={() => setChoosing((open) => !open)}
           >
-            {option.label}
+            <Layers className="size-5" />
           </button>
-        ))}
+          {choosing && (
+            <div
+              role="group"
+              aria-label="Map style"
+              className="absolute top-0 right-13 flex animate-in flex-col overflow-hidden rounded-2xl bg-card shadow-lg duration-150 fade-in zoom-in-95 motion-reduce:animate-none"
+            >
+              {basemaps.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={basemap === option.id}
+                  onClick={() => {
+                    chooseBasemap(option.id);
+                    setChoosing(false);
+                  }}
+                  className="flex min-h-11 items-center justify-between gap-5 px-4 text-sm font-medium hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset"
+                >
+                  {option.label}
+                  <Check className={cn("size-4", basemap !== option.id && "invisible")} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="hidden flex-col divide-y divide-border overflow-hidden rounded-full shadow-md md:flex">
+          <button
+            type="button"
+            aria-label="Zoom in"
+            className={control}
+            onClick={() => glideTo(zoomed(current.current, 0.6))}
+          >
+            <Plus className="size-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            className={control}
+            onClick={() => glideTo(zoomed(current.current, 1.6))}
+          >
+            <Minus className="size-5" />
+          </button>
+        </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-1.5 left-2 rounded bg-background/85 px-1.5 pt-1 text-[0.65rem] text-ink">
+      <div className="pointer-events-none absolute bottom-7 left-2 md:bottom-1.5 rounded bg-background/85 px-1.5 pt-1 text-[0.65rem] text-ink">
         <div className="border-b-2 border-ink" style={{ width: scale.pixels }} />
         {scale.label}
       </div>

@@ -1,12 +1,43 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Check, Copy, LocateFixed, Lock } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarPlus, Check, Copy, HelpCircle, Lock, MapPin, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
 import { HuntMap } from "@/components/hunt/HuntMap";
-import { Logo, PillLink, SiteFooter } from "@/components/site/chrome";
-import { InstagramIcon } from "@/components/site/decor";
-import { clues, farAway, hunt, huntConsolation, huntCopy, huntRules } from "@/content/hunt";
+import {
+  useLocation,
+  useNow,
+  useRemembered,
+  useShare,
+  type Location,
+} from "@/components/hunt/hooks";
+import {
+  BigButton,
+  Confetti,
+  HeatMeter,
+  PrizePhoto,
+  PrizePicker,
+  Step,
+  bigButton,
+} from "@/components/hunt/parts";
+import { InstagramIcon, LeafSprig } from "@/components/site/decor";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  areaMetres,
+  clues,
+  farAway,
+  hunt,
+  huntConsolation,
+  huntCopy,
+  huntRules,
+  type HuntPlaceId,
+} from "@/content/hunt";
 import { site } from "@/content/site";
 import {
   CENTRE,
@@ -18,14 +49,19 @@ import {
   type Place,
   type Point,
 } from "@/lib/devon-house";
+import { heatFor } from "@/lib/heat";
 import { cn } from "@/lib/utils";
 
 const title = "Treasure Hunt at Devon House | Kris Krafts";
 const description =
-  "Follow the map, solve the clues and find a gold tag to win a free Kris Krafts keychain.";
+  "Pick a keychain, follow the clues and find a gold tag at Devon House to win it free.";
 
 export const Route = createFileRoute("/hunt")({
-  validateSearch: z.object({ setup: z.coerce.number().optional().catch(undefined) }),
+  validateSearch: z.object({
+    setup: z.coerce.number().optional().catch(undefined),
+    /** For the owner: /hunt?preview=2 shows clue 2 as if it had just dropped. */
+    preview: z.coerce.number().int().min(1).max(clues.length).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title },
@@ -45,7 +81,7 @@ const places: Place[] = hunt.booth
       {
         id: "booth",
         name: "Kris Krafts",
-        note: "Our booth. Bring your gold tag here.",
+        note: "That's us! Bring your gold tag here.",
         point: project(hunt.booth),
         label: "right",
       },
@@ -53,59 +89,14 @@ const places: Place[] = hunt.booth
     ]
   : basePlaces;
 
-const findPlace = (id: string | null) =>
-  places.find((place) => place.id === (id === "booth" && !hunt.booth ? "south-lawn" : id));
+/** Until the booth has a spot of its own, it's "somewhere on the South Lawn". */
+const spotFor = (id: HuntPlaceId): HuntPlaceId =>
+  id === "booth" && !hunt.booth ? "south-lawn" : id;
+const findPlace = (id: string | null) => places.find((place) => place.id === id);
+const boothPlace = findPlace(spotFor("booth"))!;
 
-/** The current time, or null until the page is running on the phone. */
-function useNow() {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
-}
-
-type Location = { lat: number; lng: number; accuracy: number };
-type LocationStatus = "off" | "finding" | "on" | "blocked" | "unavailable";
-
-function useLocation() {
-  const [location, setLocation] = useState<Location | null>(null);
-  const [status, setStatus] = useState<LocationStatus>("off");
-  const watch = useRef<number | null>(null);
-
-  const stop = () => {
-    if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
-    watch.current = null;
-  };
-  useEffect(() => stop, []);
-
-  const start = () => {
-    if (!("geolocation" in navigator)) {
-      setStatus("unavailable");
-      return;
-    }
-    stop();
-    setStatus("finding");
-    watch.current = navigator.geolocation.watchPosition(
-      ({ coords }) => {
-        setLocation({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy });
-        setStatus("on");
-      },
-      (error) => {
-        setLocation(null);
-        setStatus(error.code === error.PERMISSION_DENIED ? "blocked" : "unavailable");
-      },
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 },
-    );
-  };
-  return { location, status, start };
-}
-
-const formatKm = (metres: number) => {
-  if (metres < 1000) return `${Math.round(metres / 10) * 10} m`;
+const formatDistance = (metres: number) => {
+  if (metres < 1000) return `${Math.max(5, Math.round(metres / 5) * 5)} m`;
   const km = metres / 1000;
   return `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en")} km`;
 };
@@ -118,14 +109,29 @@ function countdown(milliseconds: number) {
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   if (days > 0) return `${days}d ${hours}h ${minutes}m`;
-  if (hours > 0) return `${hours}h ${pad(minutes)}m ${pad(seconds % 60)}s`;
-  return `${minutes}m ${pad(seconds % 60)}s`;
+  if (hours > 0) return `${hours}h ${pad(minutes)}m`;
+  return minutes > 0 ? `${minutes}m ${pad(seconds % 60)}s` : `${seconds}s`;
 }
 
+const directionsTo = (point: Point) => {
+  const { lat, lng } = unproject(point);
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
+};
+
 function HuntPage() {
-  const { setup } = Route.useSearch();
-  const now = useNow();
+  const { setup, preview } = Route.useSearch();
+  const previewTime = preview
+    ? Date.parse(clues[preview - 1]!.at) + (hunt.hintAfterMinutes - 0.5) * 60_000
+    : undefined;
+  const now = useNow(previewTime);
   const { location, status, start } = useLocation();
+  const { share, copied } = useShare();
+  const [prize, setPrize] = useRemembered<string | null>("kk-hunt-prize", null);
+  const [started, setStarted] = useRemembered("kk-hunt-started", false);
+  const [found, setFound] = useRemembered("kk-hunt-found", false);
+  const [confirming, setConfirming] = useState(false);
+  const [party, setParty] = useState(false);
+  const [peek, setPeek] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ point: Point } | { everything: true } | null>(null);
 
@@ -133,298 +139,527 @@ function HuntPage() {
     () => (location ? { ...project(location), accuracy: location.accuracy } : null),
     [location],
   );
+  const away = me ? distanceMetres(me, CENTRE) : null;
+  const nearby = away !== null && away < 400;
   const selected = findPlace(selectedId);
-  const metres = me && selected ? distanceMetres(me, selected.point) : null;
-  const away = me ? distanceMetres(me, CENTRE) : 0;
-  const nearby = me !== null && away < 400;
 
   const finished = now !== null && now >= Date.parse(hunt.end);
   const openCount = now === null ? 0 : clues.filter((clue) => now >= Date.parse(clue.at)).length;
   const current = openCount > 0 && !finished ? clues[openCount - 1] : undefined;
-  const next = clues[openCount];
   const hintAt = current ? Date.parse(current.at) + hunt.hintAfterMinutes * 60_000 : null;
-  const hintOpen = hunt.show && now !== null && hintAt !== null && now >= hintAt;
-  const hint = hintOpen && current ? findPlace(current.place) : undefined;
+  const hintOpen = now !== null && hintAt !== null && now >= hintAt;
+  const spot = current ? findPlace(spotFor(current.place)) : undefined;
+  const hunting = hunt.show && started && !found && current !== undefined;
 
-  const select = (id: string, move = false) => {
-    setSelectedId(id);
-    const place = findPlace(id);
-    if (move && place) setFocus({ point: place.point });
+  const fromSpot =
+    hunting && me && nearby && spot && current
+      ? Math.max(0, distanceMetres(me, spot.point) - areaMetres[spotFor(current.place)])
+      : null;
+  const heat = fromSpot === null ? null : heatFor(fromSpot);
+
+  // Only call it warmer or colder after a real move, because GPS wobbles.
+  const lastMove = useRef<{ clue: number; metres: number } | null>(null);
+  const [trend, setTrend] = useState<"warmer" | "colder" | null>(null);
+  useEffect(() => {
+    if (fromSpot === null) return;
+    const last = lastMove.current;
+    if (!last || last.clue !== openCount) {
+      lastMove.current = { clue: openCount, metres: fromSpot };
+      setTrend(null);
+    } else if (Math.abs(fromSpot - last.metres) >= 6) {
+      setTrend(fromSpot < last.metres ? "warmer" : "colder");
+      lastMove.current = { clue: openCount, metres: fromSpot };
+    }
+  }, [fromSpot, openCount]);
+
+  // A little buzz when they get warmer, on phones that can.
+  const lastHeat = useRef(heat);
+  useEffect(() => {
+    if (heat !== null && lastHeat.current !== null && heat > lastHeat.current)
+      navigator.vibrate?.(heat === 4 ? [80, 60, 80] : 60);
+    lastHeat.current = heat;
+  }, [heat]);
+
+  // A new clue always takes over the card.
+  useEffect(() => {
+    setPeek(null);
+    setConfirming(false);
+  }, [openCount]);
+
+  // The map walks with them until they drag it or look at something else.
+  const following = useRef(false);
+  const findMe = (at: Point, isNearby: boolean) => {
+    following.current = isNearby;
+    setFocus(isNearby ? { point: { x: at.x, y: at.y } } : { everything: true });
+  };
+  const lookAt = (point: Point) => {
+    following.current = false;
+    setFocus({ point });
   };
 
-  /** At Devon House: zoom to them. Anywhere else: show them and Devon House together. */
-  const findMe = (at: Point, isNearby: boolean) =>
-    setFocus(isNearby ? { point: { x: at.x, y: at.y } } : { everything: true });
-
-  // Once they turn location on, bring the map to them the first time.
   const centred = useRef(false);
   useEffect(() => {
-    if (!me || centred.current) return;
+    if (!me || (centred.current && !(following.current && nearby))) return;
     centred.current = true;
     findMe(me, nearby);
   }, [me, nearby]);
 
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/70">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
-          <Logo className="min-w-0" />
-          <PillLink href={site.krafts.instagram} variant="outline" className="shrink-0">
-            <InstagramIcon className="size-4" />
-            Follow
-          </PillLink>
-        </div>
-      </header>
+  const locate = () => {
+    if (status === "on" && me) findMe(me, nearby);
+    else start();
+  };
+  const show = (place: Place) => {
+    setSelectedId(place.id);
+    lookAt(place.point);
+  };
 
-      <main className="mx-auto max-w-3xl">
-        <section className="px-4 pt-6 pb-5">
-          <h1 className="font-display text-4xl leading-none tracking-tight md:text-5xl">
-            {hunt.show ? hunt.title : "Devon House map"}
-          </h1>
-          {hunt.show && (
-            <>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {hunt.date} at Market at the Lawn, Devon House
-              </p>
-              <div className="mt-5 min-h-40 rounded-2xl bg-primary p-5 text-primary-foreground">
-                {now === null ? (
-                  <p>{hunt.intro}</p>
-                ) : finished ? (
-                  <p className="font-display text-2xl leading-snug">{hunt.finished}</p>
-                ) : current ? (
-                  <>
-                    <p className="text-sm text-primary-foreground/85">
-                      Clue {openCount} of {clues.length}
-                    </p>
-                    <p className="mt-2 font-display text-2xl leading-snug" aria-live="polite">
-                      {current.text}
-                    </p>
-                    <p className="mt-4 text-sm text-primary-foreground/85 tabular-nums">
-                      {hint ? (
-                        <button
-                          type="button"
-                          className="min-h-11 underline underline-offset-4"
-                          onClick={() => select(hint.id, true)}
-                        >
-                          {huntCopy.hintReady}
-                        </button>
-                      ) : (
-                        hintAt && `${huntCopy.hintSoon} ${countdown(hintAt - now)}`
-                      )}
-                      {next && (
-                        <span className="block">
-                          {huntCopy.nextClue} {countdown(Date.parse(next.at) - now)}
-                        </span>
-                      )}
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p>{hunt.intro}</p>
-                    <p className="mt-4 text-sm text-primary-foreground/85">{huntCopy.countdown}</p>
-                    <p className="font-display text-3xl tabular-nums">
-                      {countdown(Date.parse(hunt.start) - now)}
-                    </p>
-                  </>
-                )}
-              </div>
-            </>
-          )}
-        </section>
+  const locationProblem =
+    status === "blocked" ? huntCopy.blocked : status === "unavailable" ? huntCopy.notFound : null;
+  const shareButton = (text: string, label: string) => (
+    <BigButton kind="second" className="flex-1" onClick={() => void share(text)}>
+      <Share2 className="size-4.5" />
+      {label}
+    </BigButton>
+  );
 
-        <section aria-label="Map">
-          <HuntMap
-            places={places}
-            selectedId={selected?.id ?? null}
-            onSelect={(id) => select(id)}
-            me={me}
-            hint={hint?.point ?? null}
-            focus={focus}
-          />
-
-          <div className="border-b border-border px-4 py-4">
-            <div aria-live="polite" className="min-h-12">
-              {selected ? (
-                <>
-                  <p className="font-medium">
-                    {selected.name}
-                    {metres !== null && me && (
-                      <span className="font-normal text-muted-foreground">
-                        {metres < 8
-                          ? ` · ${huntCopy.arrived}`
-                          : metres < 1000
-                            ? ` · about ${Math.round(metres / 5) * 5} m ${directionTo(me, selected.point)}`
-                            : ` · ${formatKm(metres)} away`}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{selected.note}</p>
-                </>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {status === "on" ? huntCopy.tapPromptLocated : huntCopy.tapPrompt}
+  const card = () => {
+    if (selected) {
+      const metres = me ? distanceMetres(me, selected.point) : null;
+      return (
+        <Step id={`place-${selected.id}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl leading-tight">{selected.name}</h2>
+              {me && metres !== null && (
+                <p className="mt-0.5 text-sm font-medium">
+                  {metres < 8
+                    ? "You're standing on it!"
+                    : metres < 1000
+                      ? `${formatDistance(metres)} ${directionTo(me, selected.point)} of you`
+                      : `${formatDistance(metres)} away`}
                 </p>
               )}
             </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (status === "on" && me) findMe(me, nearby);
-                  else start();
-                }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-background hover:bg-ink/90"
-              >
-                <LocateFixed className="size-4" />
-                {status === "finding"
-                  ? huntCopy.locating
-                  : status === "on"
-                    ? huntCopy.locateAgain
-                    : huntCopy.locate}
-              </button>
-              <PillLink
-                variant="outline"
-                href={`https://www.google.com/maps/dir/?api=1&destination=${(() => {
-                  const { lat, lng } = unproject((selected ?? findPlace("south-lawn")!).point);
-                  return `${lat.toFixed(6)},${lng.toFixed(6)}`;
-                })()}`}
-              >
-                Directions
-              </PillLink>
-            </div>
-            {status === "on" && location && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {nearby
-                  ? `${huntCopy.here} ${Math.round(location.accuracy)} m.`
-                  : `You're ${formatKm(away)} away. ${farAway.find((step) => away < step.underKm * 1000)?.text ?? ""}`}
-              </p>
-            )}
-            {status === "blocked" && <p className="mt-2 text-sm">{huntCopy.blocked}</p>}
-            {status === "unavailable" && <p className="mt-2 text-sm">{huntCopy.notFound}</p>}
-            <p className="mt-2 text-xs text-muted-foreground">{huntCopy.privacy}</p>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => setSelectedId(null)}
+              className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary"
+            >
+              <X className="size-5" />
+            </button>
           </div>
+          <p className="mt-2 text-muted-foreground">{selected.note}</p>
+          <div className="mt-4 flex gap-2">
+            <BigButton className="flex-1" onClick={() => setSelectedId(null)}>
+              Got it
+            </BigButton>
+            <a
+              href={directionsTo(selected.point)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={bigButton("second", "flex-1")}
+            >
+              Directions
+            </a>
+          </div>
+        </Step>
+      );
+    }
 
-          <ul
-            aria-label="Places"
-            className="flex gap-2 overflow-x-auto border-b border-border px-4 py-3 md:flex-wrap"
+    if (!hunt.show)
+      return (
+        <Step id="map-only">
+          <h1 className="font-display text-3xl">Devon House map</h1>
+          <p className="mt-2 text-muted-foreground">Tap a pin to see what's there.</p>
+        </Step>
+      );
+
+    if (now === null) return <div className="h-64" />;
+
+    if (found)
+      return (
+        <Step id="found">
+          <div className="flex items-center gap-4">
+            <PrizePhoto name={prize} className="size-24" />
+            <div>
+              <h1 className="font-display text-3xl leading-tight">{huntCopy.wonTitle}</h1>
+              <p className="mt-1">
+                {huntCopy.wonText}
+                {prize ? ` and ask for ${prize}.` : "."}
+              </p>
+            </div>
+          </div>
+          <BigButton className="mt-5 w-full" onClick={() => show(boothPlace)}>
+            <MapPin className="size-5" />
+            {huntCopy.booth}
+          </BigButton>
+          <div className="mt-2 flex">{shareButton(huntCopy.winText, huntCopy.shareWin)}</div>
+          <BigButton kind="quiet" className="mt-1 w-full" onClick={() => setFound(false)}>
+            {huntCopy.undo}
+          </BigButton>
+        </Step>
+      );
+
+    if (finished)
+      return (
+        <Step id="finished">
+          <h1 className="font-display text-3xl">That's a wrap!</h1>
+          <p className="mt-2">{hunt.finished}</p>
+          <p className="mt-2 text-muted-foreground">{huntConsolation.text}</p>
+          <BigButton className="mt-5 w-full" onClick={() => show(boothPlace)}>
+            <MapPin className="size-5" />
+            {huntCopy.booth}
+          </BigButton>
+        </Step>
+      );
+
+    if (!started)
+      return (
+        <Step id="intro">
+          <h1 className="font-display text-3xl leading-tight">{huntCopy.introTitle}</h1>
+          <p className="mt-1.5 mb-3 text-muted-foreground">{huntCopy.introText}</p>
+          <PrizePicker value={prize} onChange={setPrize} />
+          <BigButton
+            className="mt-4 w-full"
+            onClick={() => {
+              setStarted(true);
+              if (current) start();
+            }}
           >
-            {places.map((place) => (
-              <li key={place.id}>
+            {prize ? `Hunt for ${prize}` : "Start hunting"}
+          </BigButton>
+          {current && (
+            <p className="mt-2 text-center text-xs text-muted-foreground">
+              {huntCopy.introLocation}
+            </p>
+          )}
+        </Step>
+      );
+
+    if (!current)
+      return (
+        <Step id="waiting">
+          <div className="flex items-center gap-4">
+            <PrizePhoto name={prize} className="size-20" />
+            <div>
+              <h1 className="text-sm text-muted-foreground">{huntCopy.countdown}</h1>
+              <p className="font-display text-4xl leading-tight tabular-nums">
+                {countdown(Date.parse(hunt.start) - now)}
+              </p>
+              <p className="text-sm text-muted-foreground">{hunt.date}, 11am at Devon House</p>
+            </div>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <a href="/hunt.ics" className={bigButton("main", "flex-1")}>
+              <CalendarPlus className="size-5" />
+              {huntCopy.remind}
+            </a>
+            {shareButton(huntCopy.shareText, huntCopy.share)}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {copied
+                ? huntCopy.shared
+                : away !== null && !nearby
+                  ? farLine(away)
+                  : huntCopy.waiting}
+            </p>
+            <BigButton kind="quiet" className="px-0" onClick={() => setStarted(false)}>
+              Change prize
+            </BigButton>
+          </div>
+        </Step>
+      );
+
+    if (confirming)
+      return (
+        <Step id="confirm">
+          <h1 className="font-display text-3xl">{huntCopy.confirmTitle}</h1>
+          <p className="mt-1.5 text-muted-foreground">{huntCopy.confirmText}</p>
+          <div className="mt-5 flex gap-2">
+            <BigButton
+              className="flex-1"
+              onClick={() => {
+                setFound(true);
+                setConfirming(false);
+                setParty(true);
+                navigator.vibrate?.([60, 40, 60, 40, 160]);
+                window.setTimeout(() => setParty(false), 5000);
+              }}
+            >
+              {huntCopy.confirmYes}
+            </BigButton>
+            <BigButton kind="second" className="flex-1" onClick={() => setConfirming(false)}>
+              {huntCopy.confirmNo}
+            </BigButton>
+          </div>
+        </Step>
+      );
+
+    const shown = peek ?? openCount - 1;
+    const shownClue = clues[shown]!;
+    const next = clues[openCount];
+    return (
+      <>
+        <div className="-mx-1.5 flex items-center justify-between gap-2">
+          <div className="flex" role="group" aria-label="Clues">
+            {clues.map((clue, index) => {
+              const open = index < openCount;
+              return (
                 <button
+                  key={clue.at}
                   type="button"
-                  aria-pressed={selected?.id === place.id}
-                  onClick={() => select(place.id, true)}
-                  className={cn(
-                    "min-h-11 rounded-full border px-4 text-sm whitespace-nowrap",
-                    selected?.id === place.id
-                      ? "border-ink bg-ink text-background"
-                      : "border-border bg-card hover:bg-secondary",
-                  )}
+                  aria-label={`Clue ${index + 1}, ${open ? "open" : `opens at ${clue.time}`}`}
+                  aria-pressed={index === shown}
+                  onClick={() => setPeek(index === openCount - 1 ? null : index)}
+                  className="grid size-11 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                 >
-                  {place.name}
+                  <span
+                    className={cn(
+                      "grid size-8 place-items-center rounded-full text-sm font-semibold transition-colors",
+                      index === shown
+                        ? "bg-ink text-background"
+                        : open
+                          ? "bg-sage-soft"
+                          : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {open ? index + 1 : <Lock className="size-3.5" />}
+                  </span>
                 </button>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </div>
+          {next && (
+            <p className="pr-1.5 text-right text-xs text-muted-foreground tabular-nums">
+              Next clue
+              <br />
+              {countdown(Date.parse(next.at) - now)}
+            </p>
+          )}
+        </div>
+
+        <Step id={`clue-${shown}`}>
+          <h1 className="mt-2 font-display text-[1.45rem] leading-snug">
+            {shown < openCount ? shownClue.text : shownClue.locked}
+          </h1>
+        </Step>
+
+        {peek === null ? (
+          <>
+            <div className="mt-4">
+              {heat !== null ? (
+                <HeatMeter heat={heat} trend={trend} />
+              ) : away !== null ? (
+                <p className="text-muted-foreground">{farLine(away)}</p>
+              ) : (
+                <>
+                  <BigButton
+                    kind="second"
+                    className="w-full"
+                    disabled={status === "finding"}
+                    onClick={start}
+                  >
+                    {status === "finding" ? huntCopy.locating : huntCopy.warmer}
+                  </BigButton>
+                  {locationProblem && <p className="mt-2 text-sm">{locationProblem}</p>}
+                </>
+              )}
+            </div>
+            {away !== null && !nearby ? (
+              <a
+                href={directionsTo(CENTRE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={bigButton("main", "mt-4 w-full")}
+              >
+                Directions to Devon House
+              </a>
+            ) : (
+              <BigButton className="mt-4 w-full" onClick={() => setConfirming(true)}>
+                {huntCopy.foundButton}
+              </BigButton>
+            )}
+            <div className="mt-1 text-center">
+              {hintOpen && spot ? (
+                <BigButton kind="quiet" onClick={() => lookAt(spot.point)}>
+                  {huntCopy.hintReady}
+                </BigButton>
+              ) : (
+                hintAt && (
+                  <p className="pt-2 text-sm text-muted-foreground tabular-nums">
+                    {huntCopy.hintSoon} {countdown(hintAt - now)}
+                  </p>
+                )
+              )}
+            </div>
+          </>
+        ) : (
+          <BigButton className="mt-5 w-full" onClick={() => setPeek(null)}>
+            Back to clue {openCount}
+          </BigButton>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div className="fixed inset-0 flex flex-col bg-background text-foreground">
+      <header className="z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/70 pr-2 pl-4">
+        <Link to="/" className="flex min-h-11 items-center gap-2" aria-label="Kris Krafts home">
+          <LeafSprig className="h-8 w-4 shrink-0" />
+          <span className="font-display text-xl leading-none">
+            {site.name}
+            {preview && (
+              <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 font-sans text-xs">
+                Preview
+              </span>
+            )}
+          </span>
+        </Link>
+        <div className="flex items-center">
+          <a
+            href={site.krafts.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Follow ${site.krafts.handle} on Instagram`}
+            className="grid size-11 place-items-center rounded-full hover:bg-secondary"
+          >
+            <InstagramIcon className="size-5.5" />
+          </a>
+          <HelpDialog />
+        </div>
+      </header>
+
+      <main className="flex min-h-0 flex-1 flex-col md:flex-row-reverse">
+        <section aria-label="Map" className="min-h-0 min-w-0 flex-1">
+          <HuntMap
+            places={places}
+            selectedId={selected?.id ?? null}
+            onSelect={setSelectedId}
+            me={me}
+            hint={hunting && hintOpen && spot ? spot.point : null}
+            focus={focus}
+            onLocate={locate}
+            locating={status === "finding"}
+            onExplore={() => {
+              following.current = false;
+            }}
+          />
         </section>
 
-        {setup === 1 && <SetupPanel location={location} status={status} onStart={start} />}
-
-        {hunt.show && (
-          <>
-            <section className="px-4 py-10">
-              <h2 className="font-display text-3xl">The clues</h2>
-              <ol className="mt-4 divide-y divide-border">
-                {clues.map((clue, index) => {
-                  const open = index < openCount;
-                  return (
-                    <li key={clue.at} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 py-4">
-                      <span className="font-medium tabular-nums">{clue.time}</span>
-                      {open ? (
-                        <p>{clue.text}</p>
-                      ) : (
-                        <p className="flex items-center gap-2 text-muted-foreground">
-                          <Lock className="size-4 shrink-0" aria-hidden="true" />
-                          {clue.locked}
-                        </p>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-
-            <section className="bg-secondary px-4 py-10">
-              <h2 className="font-display text-3xl">How to win</h2>
-              <ul className="mt-4 list-disc space-y-2 pl-5">
-                {huntRules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
-              <p className="mt-6">
-                <strong className="font-medium">{huntConsolation.title}</strong>{" "}
-                {huntConsolation.text}
-              </p>
-            </section>
-          </>
-        )}
+        <section
+          aria-label="Your hunt"
+          className="relative z-10 -mt-5 max-h-[64dvh] shrink-0 overflow-y-auto overscroll-contain rounded-t-3xl bg-background px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-12px_oklch(0.21_0.012_110/0.35)] md:mt-0 md:max-h-none md:w-[25rem] md:rounded-none md:border-r md:border-border md:pt-8 md:shadow-none"
+        >
+          {setup === 1 ? (
+            <SetupPanel location={location} finding={status === "finding"} onStart={start} />
+          ) : (
+            <>
+              {card()}
+              {locationProblem && !hunting && <p className="mt-3 text-sm">{locationProblem}</p>}
+            </>
+          )}
+        </section>
       </main>
-      <SiteFooter />
+      {party && <Confetti />}
     </div>
+  );
+}
+
+const farLine = (metres: number) =>
+  `You're ${formatDistance(metres)} away. ${farAway.find((step) => metres < step.underKm * 1000)?.text ?? ""}`;
+
+function HelpDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger
+        aria-label="How it works"
+        className="grid size-11 place-items-center rounded-full hover:bg-secondary"
+      >
+        <HelpCircle className="size-5.5" strokeWidth={1.8} />
+      </DialogTrigger>
+      <DialogContent className="max-h-[85dvh] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl sm:max-w-md">
+        <DialogTitle className="font-display text-3xl font-normal">How it works</DialogTitle>
+        <DialogDescription className="text-base text-foreground">
+          A new clue drops every hour from 11am to 3pm. Solve it, let warmer or colder guide you,
+          and bring the gold tag to our booth.
+        </DialogDescription>
+        <ul className="list-disc space-y-2 pl-5 text-sm">
+          {huntRules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+        <p className="text-sm">
+          <strong className="font-semibold">{huntConsolation.title}</strong> {huntConsolation.text}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {huntCopy.taken} {huntCopy.privacy}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Satellite pictures: Esri, Vantor, Earthstar Geographics and the GIS User Community. Map
+          data © OpenStreetMap contributors.
+        </p>
+        <a
+          href={site.krafts.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={bigButton("main")}
+        >
+          <InstagramIcon className="size-5" />
+          Follow {site.krafts.handle}
+        </a>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 /** For the owner only: open /hunt?setup=1 and stand at a spot to copy its position. */
 function SetupPanel({
   location,
-  status,
+  finding,
   onStart,
 }: {
   location: Location | null;
-  status: LocationStatus;
+  finding: boolean;
   onStart: () => void;
 }) {
   const [copied, setCopied] = useState(false);
   const text = location ? `${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}` : "";
 
   return (
-    <section className="border-b border-border bg-lavender-soft px-4 py-6">
-      <h2 className="font-display text-2xl">Mark a spot</h2>
+    <>
+      <h1 className="font-display text-2xl">Mark a spot</h1>
       <p className="mt-1 text-sm">
         Stand at your booth for a minute, then copy the numbers and send them to Claude to put your
         booth on the map.
       </p>
       {location ? (
         <>
-          <p className="mt-3 font-medium tabular-nums select-all">{text}</p>
+          <p className="mt-3 text-lg font-medium tabular-nums select-all">{text}</p>
           <p className="text-sm text-muted-foreground">
             Within about {Math.round(location.accuracy)} m. Wait for this to drop below 10 if you
             can.
           </p>
-          <button
-            type="button"
+          <BigButton
+            className="mt-4 w-full"
             onClick={() =>
-              navigator.clipboard.writeText(text).then(
+              void navigator.clipboard.writeText(text).then(
                 () => setCopied(true),
                 () => setCopied(false),
               )
             }
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-background"
           >
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+            {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
             {copied ? "Copied" : "Copy my spot"}
-          </button>
+          </BigButton>
         </>
       ) : (
-        <button
-          type="button"
-          onClick={onStart}
-          className="mt-3 inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-sm font-medium text-background"
-        >
-          {status === "finding" ? "Finding you…" : "Find my spot"}
-        </button>
+        <BigButton className="mt-4 w-full" onClick={onStart}>
+          {finding ? huntCopy.locating : "Find my spot"}
+        </BigButton>
       )}
-    </section>
+    </>
   );
 }

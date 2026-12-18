@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kris Krafts//Treasure Hunt//EN
+BEGIN:VEVENT
+UID:treasure-hunt-2026-12-20@kriskrafts
+DTSTAMP:20261218T050000Z
+DTSTART:20261220T160000Z
+DTEND:20261220T220000Z
+SUMMARY:Kris Krafts Treasure Hunt
+LOCATION:Devon House\, 26 Hope Road\, Kingston
+DESCRIPTION:Find a gold tag and win a free keychain. First clue at 11am: https://kriskrafts.vercel.app/hunt
+URL:https://kriskrafts.vercel.app/hunt
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Treasure hunt starts in 30 minutes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
