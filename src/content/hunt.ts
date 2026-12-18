@@ -90,17 +90,6 @@ export const farAway: { underKm: number; text: string }[] = [
   { underKm: Infinity, text: "You're going to need a flight and a very good excuse." },
 ];
 
-/** EDIT ME: the keychains people can choose to hunt for. Take one out if it sells out. */
-export const prizes = [
-  { name: "I'm Cooked", photo: "/products/im-cooked.jpg" },
-  { name: "Low Battery", photo: "/products/low-battery.jpg" },
-  { name: "Gweh", photo: "/products/gweh.jpg" },
-  { name: "Goodie", photo: "/products/goodie.jpg" },
-  { name: "Mi Dear", photo: "/products/mi-dear.jpg" },
-  { name: "Head in the Clouds", photo: "/products/head-in-the-clouds.jpg" },
-  { name: "Island map", photo: "/products/island-map.jpg" },
-];
-
 /** EDIT ME: how wide the hiding area is around each spot, in metres. The South Lawn is big. */
 export const areaMetres: Record<HuntPlaceId, number> = {
   "south-lawn": 45,
@@ -123,7 +112,8 @@ export const heatCopy = [
 export const huntCopy = {
   introTitle: "Win a free keychain",
   introText:
-    "5 gold tags are hiding around Devon House. Find one and it's yours. Which one do you want?",
+    "5 gold tags are hiding around Devon House. Find one, then come pick your favourite at our booth.",
+  morePrizes: "and more at the booth",
   introLocation:
     "We'll ask for your location so we can say warmer or colder. It never leaves your phone.",
   countdown: "First clue drops in",
@@ -141,7 +131,7 @@ export const huntCopy = {
   confirmYes: "Yes, I have it!",
   confirmNo: "Not yet",
   wonTitle: "You found it!",
-  wonText: "Bring your gold tag to the Kris Krafts booth by 5pm",
+  wonText: "Bring your gold tag to the Kris Krafts booth by 5pm and pick your prize.",
   booth: "Take me to the booth",
   shareWin: "Brag about it",
   winText: "I found a gold tag in the Kris Krafts treasure hunt at Devon House!",

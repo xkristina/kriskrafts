@@ -15,8 +15,8 @@ import {
   BigButton,
   Confetti,
   HeatMeter,
-  PrizePhoto,
-  PrizePicker,
+  PrizeRow,
+  PrizeStack,
   Step,
   bigButton,
 } from "@/components/hunt/parts";
@@ -53,8 +53,7 @@ import { heatFor } from "@/lib/heat";
 import { cn } from "@/lib/utils";
 
 const title = "Treasure Hunt at Devon House | Kris Krafts";
-const description =
-  "Pick a keychain, follow the clues and find a gold tag at Devon House to win it free.";
+const description = "Follow the clues, find a gold tag at Devon House and win a free keychain.";
 
 export const Route = createFileRoute("/hunt")({
   validateSearch: z.object({
@@ -126,7 +125,6 @@ function HuntPage() {
   const now = useNow(previewTime);
   const { location, status, start } = useLocation();
   const { share, copied } = useShare();
-  const [prize, setPrize] = useRemembered<string | null>("kk-hunt-prize", null);
   const [started, setStarted] = useRemembered("kk-hunt-started", false);
   const [found, setFound] = useRemembered("kk-hunt-found", false);
   const [confirming, setConfirming] = useState(false);
@@ -281,13 +279,10 @@ function HuntPage() {
       return (
         <Step id="found">
           <div className="flex items-center gap-4">
-            <PrizePhoto name={prize} className="size-24" />
+            <PrizeStack />
             <div>
               <h1 className="font-display text-3xl leading-tight">{huntCopy.wonTitle}</h1>
-              <p className="mt-1">
-                {huntCopy.wonText}
-                {prize ? ` and ask for ${prize}.` : "."}
-              </p>
+              <p className="mt-1">{huntCopy.wonText}</p>
             </div>
           </div>
           <BigButton className="mt-5 w-full" onClick={() => show(boothPlace)}>
@@ -319,7 +314,7 @@ function HuntPage() {
         <Step id="intro">
           <h1 className="font-display text-3xl leading-tight">{huntCopy.introTitle}</h1>
           <p className="mt-1.5 mb-3 text-muted-foreground">{huntCopy.introText}</p>
-          <PrizePicker value={prize} onChange={setPrize} />
+          <PrizeRow />
           <BigButton
             className="mt-4 w-full"
             onClick={() => {
@@ -327,7 +322,7 @@ function HuntPage() {
               if (current) start();
             }}
           >
-            {prize ? `Hunt for ${prize}` : "Start hunting"}
+            Start hunting
           </BigButton>
           {current && (
             <p className="mt-2 text-center text-xs text-muted-foreground">
@@ -341,7 +336,7 @@ function HuntPage() {
       return (
         <Step id="waiting">
           <div className="flex items-center gap-4">
-            <PrizePhoto name={prize} className="size-20" />
+            <PrizeStack />
             <div>
               <h1 className="text-sm text-muted-foreground">{huntCopy.countdown}</h1>
               <p className="font-display text-4xl leading-tight tabular-nums">
@@ -365,9 +360,6 @@ function HuntPage() {
                   ? farLine(away)
                   : huntCopy.waiting}
             </p>
-            <BigButton kind="quiet" className="px-0" onClick={() => setStarted(false)}>
-              Change prize
-            </BigButton>
           </div>
         </Step>
       );

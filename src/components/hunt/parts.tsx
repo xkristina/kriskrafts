@@ -1,6 +1,7 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
-import { heatCopy, prizes } from "@/content/hunt";
+import { heatCopy, huntCopy } from "@/content/hunt";
+import { keychains } from "@/content/shop";
 import type { Heat } from "@/lib/heat";
 import { cn } from "@/lib/utils";
 
@@ -33,71 +34,52 @@ export function Step({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-export function PrizePicker({
-  value,
-  onChange,
-}: {
-  value: string | null;
-  onChange: (name: string) => void;
-}) {
+/** Straight from the shop list, so a keychain added there shows up here too. */
+const showcase = keychains.filter((item) => item.photo && !item.comingSoon);
+
+/** A swipeable look at what they could win. Nothing to choose: they pick at the booth. */
+export function PrizeRow() {
   return (
-    <div
-      role="radiogroup"
-      aria-label="Choose the keychain you want to win"
-      className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    <ul
+      aria-label="Some of our keychains"
+      tabIndex={0}
+      className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset [&::-webkit-scrollbar]:hidden"
     >
-      {prizes.map((prize) => {
-        const picked = prize.name === value;
-        return (
-          <button
-            key={prize.name}
-            type="button"
-            role="radio"
-            aria-checked={picked}
-            onClick={(event) => {
-              onChange(prize.name);
-              event.currentTarget.scrollIntoView({
-                behavior: "smooth",
-                inline: "center",
-                block: "nearest",
-              });
-            }}
-            className="w-28 shrink-0 snap-start rounded-2xl text-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-          >
-            <img
-              src={prize.photo}
-              alt=""
-              width="112"
-              height="96"
-              draggable={false}
-              className={cn(
-                "h-24 w-28 rounded-2xl object-cover ring-ink transition-[box-shadow,transform] duration-200 motion-reduce:transition-none",
-                picked ? "scale-[0.96] ring-3" : "ring-0",
-              )}
-            />
-            <span
-              className={cn(
-                "mt-1.5 block text-xs leading-tight",
-                picked ? "font-semibold" : "text-muted-foreground",
-              )}
-            >
-              {prize.name}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+      {showcase.map((item) => (
+        <li key={item.name} className="w-28 shrink-0 snap-start">
+          <img
+            src={item.photo}
+            alt={`${item.name} keychain`}
+            width="112"
+            height="96"
+            draggable={false}
+            className="h-24 w-28 rounded-2xl object-cover"
+          />
+        </li>
+      ))}
+      <li className="grid h-24 w-28 shrink-0 snap-start place-items-center rounded-2xl bg-lavender-soft p-3 text-center text-sm leading-tight font-medium">
+        {huntCopy.morePrizes}
+      </li>
+    </ul>
   );
 }
 
-export function PrizePhoto({ name, className }: { name: string | null; className?: string }) {
-  const prize = prizes.find((option) => option.name === name) ?? prizes[0]!;
+/** A little fanned-out pile of keychain photos. */
+export function PrizeStack() {
   return (
-    <img
-      src={prize.photo}
-      alt={`${prize.name} keychain`}
-      className={cn("shrink-0 rounded-2xl object-cover", className)}
-    />
+    <div className="relative h-20 w-24 shrink-0" aria-hidden="true">
+      {showcase.slice(0, 3).map((item, index) => (
+        <img
+          key={item.name}
+          src={item.photo}
+          alt=""
+          className={cn(
+            "absolute top-2 left-3 size-16 rounded-xl border-2 border-background object-cover shadow-sm",
+            ["-translate-x-2.5 -rotate-12", "translate-x-2.5 rotate-12", "-translate-y-1"][index],
+          )}
+        />
+      ))}
+    </div>
   );
 }
 
