@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HuntRouteImport } from './routes/hunt'
 import { Route as ThriftRouteImport } from './routes/thrift'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuntRoute = HuntRouteImport.update({
+  id: '/hunt',
+  path: '/hunt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ThriftRoute = ThriftRouteImport.update({
@@ -25,27 +31,31 @@ const ThriftRoute = ThriftRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/thrift'
+  fullPaths: '/' | '/hunt' | '/thrift'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/thrift'
-  id: '__root__' | '/' | '/thrift'
+  to: '/' | '/hunt' | '/thrift'
+  id: '__root__' | '/' | '/hunt' | '/thrift'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HuntRoute: typeof HuntRoute
   ThriftRoute: typeof ThriftRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hunt': {
+      id: '/hunt'
+      path: '/hunt'
+      fullPath: '/hunt'
+      preLoaderRoute: typeof HuntRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/thrift': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HuntRoute: HuntRoute,
   ThriftRoute: ThriftRoute,
 }
 export const routeTree = rootRouteImport
