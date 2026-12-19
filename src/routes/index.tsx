@@ -21,7 +21,7 @@ import {
   type Look,
   type Product,
 } from "@/content/shop";
-import { about, flair, market, orderSteps, site } from "@/content/site";
+import { about, flair, market, orderSteps, showPrices, site } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
 
 const description =
@@ -77,9 +77,10 @@ function ComingSoonBadge({ className }: { className?: string }) {
   );
 }
 
-/** Shows the price, or a "Coming soon" badge for items that aren't available yet. */
+/** Shows the price (when prices are on), or a "Coming soon" badge for items that aren't available yet. */
 function PriceOrSoon({ product, className }: { product: Product; className: string }) {
   if (product.comingSoon) return <ComingSoonBadge className={className} />;
+  if (!showPrices) return null;
   return <p className={className}>{formatPrice(product.price)}</p>;
 }
 
@@ -124,9 +125,11 @@ function ProductCard({
         >
           {product.name}
         </h3>
-        <p className="shrink-0 text-sm font-medium text-muted-foreground">
-          {formatPrice(product.price)}
-        </p>
+        {showPrices && (
+          <p className="shrink-0 text-sm font-medium text-muted-foreground">
+            {formatPrice(product.price)}
+          </p>
+        )}
       </div>
       {looks.length > 1 && (
         <div className="flex gap-4 px-0.5" role="group" aria-label={`${product.name} styles`}>

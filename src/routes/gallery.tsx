@@ -8,7 +8,7 @@ import { CutPiece, Paper, PhotoCutDefs } from "@/components/site/CutPaper";
 import { InstagramIcon } from "@/components/site/decor";
 import { delay, useScrollReveal } from "@/components/site/motion";
 import type { Tone } from "@/content/shop";
-import { gallery, site } from "@/content/site";
+import { gallery, showPrices, site } from "@/content/site";
 import { formatPrice } from "@/lib/format";
 import { galleryPieces, type GalleryPiece } from "@/lib/gallery";
 import { cn } from "@/lib/utils";
@@ -210,10 +210,19 @@ function Viewer({
                 <Dialog.Title className="font-display text-4xl leading-none tracking-tight md:text-6xl">
                   {item.name}
                 </Dialog.Title>
-                <p className="mt-3 text-lg">
-                  {item.style && <span className="font-display italic">{item.style} · </span>}
-                  {item.price === undefined ? gallery.askText : formatPrice(item.price)}
-                </p>
+                {(item.style || showPrices || item.price === undefined) && (
+                  <p className="mt-3 text-lg">
+                    {item.style && (
+                      <span className="font-display italic">
+                        {item.style}
+                        {(showPrices || item.price === undefined) && " · "}
+                      </span>
+                    )}
+                    {item.price === undefined
+                      ? gallery.askText
+                      : showPrices && formatPrice(item.price)}
+                  </p>
+                )}
                 <PillLink href={site.krafts.dm} variant="light" className="mt-5 text-foreground">
                   <InstagramIcon className="size-4" />
                   Order via DM

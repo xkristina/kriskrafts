@@ -4,7 +4,7 @@ import { Clock, MapPin, MessageCircle } from "lucide-react";
 import { ArchPhoto } from "@/components/site/ArchPhoto";
 import { Eyebrow, PillLink, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
-import { site } from "@/content/site";
+import { showPrices, site } from "@/content/site";
 import {
   claimSteps,
   comingSoonCards,
@@ -52,7 +52,7 @@ function ItemCard({ item }: { item: ThriftItem }) {
       <h3 className="mt-3 font-display text-lg leading-tight">{item.name}</h3>
       <p className="mt-1 text-sm text-muted-foreground">Size: {item.size}</p>
       <p className="text-sm text-muted-foreground">Condition: {item.condition}</p>
-      <p className="mt-2 text-lg font-medium">{formatPrice(item.price)}</p>
+      {showPrices && <p className="mt-2 text-lg font-medium">{formatPrice(item.price)}</p>}
       {item.sold ? (
         <span className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-muted px-4 text-sm text-muted-foreground">
           Sold
@@ -122,7 +122,9 @@ function ThriftPage() {
             </ul>
           ) : (
             <>
-              <h2 className="text-center font-display text-3xl md:text-4xl">The first drop is on its way</h2>
+              <h2 className="text-center font-display text-3xl md:text-4xl">
+                The first drop is on its way
+              </h2>
               <ul
                 aria-label="Preview of items coming soon"
                 className="mt-8 grid grid-cols-2 gap-3 opacity-60 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
@@ -137,7 +139,9 @@ function ThriftPage() {
 
         <section className="bg-secondary">
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
-            <h2 className="text-center font-display text-4xl md:text-5xl">How thrift claims work</h2>
+            <h2 className="text-center font-display text-4xl md:text-5xl">
+              How thrift claims work
+            </h2>
             <div className="mx-auto mt-5 h-px w-12 bg-foreground/50" aria-hidden="true" />
             <ol className="mt-10 grid gap-8 md:grid-cols-3 md:divide-x md:divide-border">
               {claimSteps.map((step, index) => {

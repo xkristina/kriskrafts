@@ -71,7 +71,7 @@ export const clues: {
 export const huntRules = [
   `Follow ${site.krafts.handle}. We post on our Story when a tag is found.`,
   "Bring your gold tag to the Kris Krafts booth by 5pm. Not 5:01.",
-  "Pick any J$800 keychain from our prize selection. One prize per person, so no hogging.",
+  "Pick any keychain from our prize selection. One prize per person, so no hogging.",
   "No climbing, digging or stepping into plant beds. If you need a ladder, it's not there.",
   "Children should bring an adult. Adults may act like children.",
 ];

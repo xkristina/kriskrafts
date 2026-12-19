@@ -46,6 +46,9 @@ export const orderSteps = [
   },
 ];
 
+/** EDIT ME: set to true to show prices on the shop, gallery and thrift pages again. */
+export const showPrices = false;
+
 /** EDIT ME: the craft market banner. Set `show` to false to hide it. */
 export const market = {
   show: true,
