@@ -25,6 +25,14 @@ export const hero = {
   text: "3D printed keychains, planters and hand-painted totes, made with a little island flair.",
 };
 
+/** EDIT ME: the words on the gallery page. */
+export const gallery = {
+  headline: ["The whole", "bunch."],
+  text: "Every piece we've made so far. Tap one to see it up close.",
+  /** Shown instead of a price on pieces that aren't priced yet. */
+  askText: "Ask us about this one",
+};
+
 /** EDIT ME: the three "How to order" steps. */
 export const orderSteps = [
   { title: "Browse", text: "Have a look around and pick your favourites." },

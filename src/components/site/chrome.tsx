@@ -62,9 +62,9 @@ const homeNav = [
   { label: "How to order", hash: "how-to-order" },
 ];
 
-export function SiteHeader({ page }: { page: "home" | "thrift" }) {
+export function SiteHeader({ page }: { page: "home" | "gallery" | "thrift" }) {
   const cta =
-    page === "home"
+    page !== "thrift"
       ? { href: site.krafts.dm, label: "Order via DM" }
       : { href: site.thrift.instagram, label: "Follow" };
 
@@ -76,6 +76,15 @@ export function SiteHeader({ page }: { page: "home" | "thrift" }) {
           aria-label="Main"
           className="order-last col-span-2 -mx-4 mt-2 flex gap-5 overflow-x-auto px-4 pb-1 text-sm whitespace-nowrap md:order-none md:mx-0 md:mt-0 md:px-0 md:pb-0"
         >
+          <Link
+            to="/gallery"
+            className={cn(
+              "py-1.5 hover:text-primary",
+              page === "gallery" && "underline underline-offset-4",
+            )}
+          >
+            Gallery
+          </Link>
           {homeNav.map((item) => (
             <Link
               key={item.hash}

@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HuntRouteImport } from './routes/hunt'
 import { Route as ThriftRouteImport } from './routes/thrift'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HuntRoute = HuntRouteImport.update({
@@ -31,30 +37,34 @@ const ThriftRoute = ThriftRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/hunt' | '/thrift'
+  fullPaths: '/' | '/gallery' | '/hunt' | '/thrift'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/hunt' | '/thrift'
-  id: '__root__' | '/' | '/hunt' | '/thrift'
+  to: '/' | '/gallery' | '/hunt' | '/thrift'
+  id: '__root__' | '/' | '/gallery' | '/hunt' | '/thrift'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GalleryRoute: typeof GalleryRoute
   HuntRoute: typeof HuntRoute
   ThriftRoute: typeof ThriftRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hunt': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GalleryRoute: GalleryRoute,
   HuntRoute: HuntRoute,
   ThriftRoute: ThriftRoute,
 }

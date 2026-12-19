@@ -2,144 +2,70 @@ import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { Eyebrow } from "@/components/site/chrome";
-import { LeafSprig } from "@/components/site/decor";
+import { cutoutSrc, MorphPaper, Paper } from "@/components/site/CutPaper";
 import { ToteArt } from "@/components/site/ToteArt";
-import { heroPhotos, keychains } from "@/content/shop";
+import { heroKeychains, keychains, planter } from "@/content/shop";
 import { hero } from "@/content/site";
 
-/** Keychain photos the middle arch cycles through (hero photo first). */
-const cyclePhotos = [
-  ...(heroPhotos.keychain ? [{ src: heroPhotos.keychain, name: "Keychains" }] : []),
-  ...keychains
-    .filter((k) => k.photo && !k.comingSoon)
-    .map((k) => ({ src: k.photo!, name: k.name })),
-];
+/** The keychains that take turns in the big shape. */
+const turns = heroKeychains.flatMap((name) =>
+  keychains.filter((k) => k.name === name && k.cutout && !k.comingSoon),
+);
 
-const shadow = "shadow-[0_30px_60px_-34px_oklch(0.21_0.012_110/0.75)]";
-
-/** Moves with the pointer by `depth` px at most (desktop only, set by the parent). */
-function depthStyle(depth: number, delayMs: number): CSSProperties {
-  return {
-    translate: `calc(var(--px, 0) * ${depth}px) calc(var(--py, 0) * ${depth}px)`,
-    animationDelay: `${delayMs}ms`,
-  };
-}
-
-/** An arch that wipes open from the bottom while its picture settles into place. */
-function RevealArch({
-  children,
-  delayMs,
-  className,
-}: {
-  children: ReactNode;
-  delayMs: number;
-  className: string;
-}) {
-  return (
-    <div
-      className={`kk-wipe relative overflow-hidden rounded-t-full ${shadow} ${className}`}
-      style={{ animationDelay: `${delayMs}ms` }}
-    >
-      <div className="kk-settle size-full" style={{ animationDelay: `${delayMs}ms` }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/** Middle arch: crossfades through the keychain photos. */
-function KeychainCycle() {
+/** The big paper shape: it re-cuts itself to fit each keychain as they take turns. */
+function KeychainTurns() {
   const [active, setActive] = useState(0);
-  const [backdrops, setBackdrops] = useState<Record<string, string>>({});
-
-  // Read each wide photo's backdrop colour (top and bottom edges) so the tall
-  // arch can be filled with it around the photo.
-  useEffect(() => {
-    let cancelled = false;
-    const average = (ctx: CanvasRenderingContext2D, y: number, width: number) => {
-      const [r1 = 0, g1 = 0, b1 = 0] = ctx.getImageData(6, y, 1, 1).data;
-      const [r2 = 0, g2 = 0, b2 = 0] = ctx.getImageData(width - 7, y, 1, 1).data;
-      return `rgb(${(r1 + r2) >> 1} ${(g1 + g2) >> 1} ${(b1 + b2) >> 1})`;
-    };
-    for (const photo of cyclePhotos.slice(1)) {
-      const img = new Image();
-      img.onload = () => {
-        if (cancelled) return;
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.naturalWidth;
-          canvas.height = img.naturalHeight;
-          const ctx = canvas.getContext("2d", { willReadFrequently: true });
-          if (!ctx) return;
-          ctx.drawImage(img, 0, 0);
-          const top = average(ctx, 4, img.naturalWidth);
-          const bottom = average(ctx, img.naturalHeight - 5, img.naturalWidth);
-          const fill = `linear-gradient(to bottom, ${top} 0 50%, ${bottom} 50% 100%)`;
-          setBackdrops((prev) => ({ ...prev, [photo.src]: fill }));
-        } catch {
-          // Can't read the photo (e.g. hosted elsewhere): the sand background shows.
-        }
-      };
-      img.src = photo.src;
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
-    if (cyclePhotos.length < 2) return;
+    if (turns.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let timer: number | undefined;
-    // Wait for the intro animation, then rotate.
+    // Let the first picture land before loading the others, then rotate.
     const start = window.setTimeout(() => {
-      timer = window.setInterval(() => setActive((i) => (i + 1) % cyclePhotos.length), 2600);
-    }, 1800);
+      setStarted(true);
+      timer = window.setInterval(() => setActive((i) => (i + 1) % turns.length), 2800);
+    }, 1600);
     return () => {
       window.clearTimeout(start);
       window.clearInterval(timer);
     };
   }, []);
 
+  const now = turns[active];
+  if (!now?.cutout) return null;
+
   return (
-    <>
-      {cyclePhotos.map((photo, i) => {
-        // Wide keychain photos sit whole inside the tall arch, on their own
-        // backdrop colour (read from the photo's corner once it loads).
-        const wide = i > 0;
-        const state = i === active ? "scale-100 opacity-100" : "scale-110 opacity-0";
-        return (
-          <div
-            key={photo.src}
-            aria-hidden={i !== active || undefined}
-            className={`absolute inset-0 flex items-center transition-[opacity,scale] duration-[1200ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${state}`}
-            style={
-              wide && backdrops[photo.src] ? { background: backdrops[photo.src] } : undefined
-            }
-          >
-            <img
-              src={photo.src}
-              alt={i === 0 ? "Kris Krafts keychains" : `${photo.name} keychain`}
-              width={720}
-              height={900}
-              {...(i === 0 ? { fetchPriority: "high" as const } : {})}
-              className={wide ? "w-full scale-[1.45]" : "size-full object-cover"}
-            />
-          </div>
-        );
-      })}
-      <span className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden="true">
-        {cyclePhotos.map((photo, i) => (
-          <span
-            key={photo.src}
-            className={`h-1 rounded-full bg-background transition-all duration-500 ${
-              i === active ? "w-4 opacity-100" : "w-1 opacity-60"
+    <div className="relative aspect-square">
+      <MorphPaper
+        shape={now.cutout}
+        tone={now.tone ?? "lilac"}
+        className="absolute inset-0 size-full"
+      />
+      {turns.map((item, i) =>
+        item.cutout && (i === 0 || started) ? (
+          <img
+            key={item.name}
+            src={cutoutSrc(item.cutout)}
+            alt={i === active ? `${item.name} keychain` : ""}
+            width={720}
+            height={720}
+            {...(i === 0 ? { fetchPriority: "high" as const } : {})}
+            className={`kk-cutout absolute inset-0 size-full transition-[opacity,scale,rotate] duration-500 ease-[cubic-bezier(0.3,1.45,0.5,1)] ${
+              i === active ? "delay-150" : "scale-75 rotate-12 opacity-0"
             }`}
           />
-        ))}
-      </span>
-    </>
+        ) : null,
+      )}
+    </div>
   );
+}
+
+/** Moves with the pointer by `depth` px at most (desktop only, set by the parent). */
+function depthStyle(depth: number): CSSProperties {
+  return {
+    translate: `calc(var(--px, 0) * ${depth}px) calc(var(--py, 0) * ${depth}px)`,
+  };
 }
 
 export function Hero({ cta }: { cta: ReactNode }) {
@@ -171,12 +97,12 @@ export function Hero({ cta }: { cta: ReactNode }) {
 
   return (
     <section className="relative overflow-hidden">
-      <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pt-10 pb-20 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:px-8 md:pt-16 md:pb-28">
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pt-10 pb-20 md:grid-cols-2 md:items-center md:px-8 md:pt-16 md:pb-28">
         <div>
           <div className="kk-fade" style={{ animationDelay: "100ms" }}>
             <Eyebrow>{hero.eyebrow}</Eyebrow>
           </div>
-          <h1 className="mt-4 font-display text-[3.4rem] leading-[1] tracking-tight md:text-[4.1rem] lg:text-7xl">
+          <h1 className="mt-4 font-display text-[3.6rem] leading-[1] tracking-tight md:text-[2.9rem] lg:text-[5.2rem]">
             {hero.headline.map((line, index) => (
               <span key={line} className="kk-line">
                 {/* Space between lines so the text reads "makes. Big" (it is still two lines). */}
@@ -216,85 +142,84 @@ export function Hero({ cta }: { cta: ReactNode }) {
           </div>
         </div>
 
-        <div ref={visualRef} className="relative">
-          {/* Sage arch grows up behind everything */}
-          <div
-            aria-hidden="true"
-            className="kk-grow absolute transition-[translate] duration-700 ease-out inset-x-[4%] top-0 h-[72%] rounded-t-full bg-sage-soft"
-            style={depthStyle(-8, 0)}
-          />
-          <div
-            aria-hidden="true"
-            className="kk-pop absolute transition-[translate] duration-700 ease-out top-[3%] right-[8%] size-12 rounded-full bg-clay/80 md:size-16"
-            style={depthStyle(26, 900)}
-          />
-          <div
-            aria-hidden="true"
-            className="kk-fade absolute -top-4 transition-[translate] duration-700 ease-out -right-1 md:-top-6"
-            style={depthStyle(18, 1000)}
-          >
-            <LeafSprig className="h-28 w-14 rotate-12 text-foreground/70 md:h-36 md:w-18" />
-          </div>
-
-          <ul className="relative grid grid-cols-3 items-end gap-2.5 pt-14 md:gap-4 md:pt-20">
-            <li style={depthStyle(10, 0)} className="transition-[translate] duration-700 ease-out">
-              <RevealArch delayMs={250} className="aspect-[3/5] w-full bg-sand">
-                {heroPhotos.planter && (
-                  <img
-                    src={heroPhotos.planter}
-                    alt="Planter"
-                    width={600}
-                    height={1000}
-                    fetchPriority="high"
-                    className="size-full object-cover"
-                  />
-                )}
-              </RevealArch>
-              <HeroLabel delayMs={900}>Planters</HeroLabel>
-            </li>
-            <li style={depthStyle(16, 0)} className="transition-[translate] duration-700 ease-out">
-              <div className="md:-translate-y-8">
-                <RevealArch delayMs={380} className="aspect-[3/5] w-full bg-sand md:aspect-[3/5.6]">
-                  <KeychainCycle />
-                </RevealArch>
-                <HeroLabel delayMs={1000}>Keychains</HeroLabel>
-              </div>
-            </li>
-            <li style={depthStyle(10, 0)} className="transition-[translate] duration-700 ease-out">
-              <RevealArch delayMs={510} className="aspect-[3/5] w-full bg-lavender-soft">
-                {heroPhotos.tote ? (
-                  <img
-                    src={heroPhotos.tote}
-                    alt="Hand-painted tote"
-                    width={600}
-                    height={1000}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <div className="relative flex size-full items-end justify-center">
-                    <ToteArt design="hibiscus" className="w-[118%] max-w-none translate-y-[6%]" />
-                    <span className="absolute top-[22%] rounded-full bg-lavender px-2.5 py-1 text-[0.6rem] font-medium uppercase tracking-[0.14em] md:text-[0.65rem]">
-                      Soon
-                    </span>
-                  </div>
-                )}
-              </RevealArch>
-              <HeroLabel delayMs={1100}>Painted totes</HeroLabel>
-            </li>
-          </ul>
+        {/* Cut-paper collage. Every shape is traced from one of Kris's own designs. */}
+        <div ref={visualRef} className="relative mx-auto aspect-square w-full max-w-[38rem]">
+          <Piece at="-top-[7%] -right-[9%] w-[47%]" depth={-14} delayMs={150}>
+            <Paper shape="paper-petals" tone="sun" className="aspect-square w-full" />
+          </Piece>
+          <Piece at="top-[2%] -left-[5%] w-[35%]" depth={-8} delayMs={260}>
+            <Paper shape="paper-palm" tone="leaf" className="aspect-square w-full" />
+          </Piece>
+          <Piece at="top-[3%] left-[14%] w-[72%]" depth={12} delayMs={380}>
+            <KeychainTurns />
+          </Piece>
+          <Piece at="-bottom-[3%] -left-[2%] w-[32%]" depth={22} delayMs={640}>
+            <div className="relative aspect-square">
+              <Paper
+                shape="paper-hibiscus"
+                tone="lagoon"
+                className="absolute inset-0 size-full -rotate-12"
+              />
+              <PlanterCutout />
+            </div>
+            <HeroLabel>Planters</HeroLabel>
+          </Piece>
+          <Piece at="-bottom-[3%] -right-[2%] w-[32%]" depth={18} delayMs={760}>
+            <div className="relative aspect-square">
+              <Paper
+                shape="blossom"
+                tone="lilac"
+                className="absolute inset-0 size-full rotate-[20deg]"
+              />
+              <ToteArt design="hibiscus" className="absolute inset-x-[9%] -top-[12%] w-[82%]" />
+            </div>
+            <HeroLabel>Totes, soon</HeroLabel>
+          </Piece>
         </div>
       </div>
     </section>
   );
 }
 
-function HeroLabel({ children, delayMs }: { children: ReactNode; delayMs: number }) {
+/** One stuck-down piece of the collage. Moves a touch with the mouse. */
+function Piece({
+  at,
+  depth,
+  delayMs,
+  children,
+}: {
+  at: string;
+  depth: number;
+  delayMs: number;
+  children: ReactNode;
+}) {
   return (
-    <p
-      className="kk-fade mt-3 text-center text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground md:text-xs"
-      style={{ animationDelay: `${delayMs}ms` }}
+    <div
+      className={`absolute transition-[translate] duration-700 ease-out ${at}`}
+      style={depthStyle(depth)}
     >
-      {children}
-    </p>
+      <div className="kk-stick" style={{ animationDelay: `${delayMs}ms` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function PlanterCutout() {
+  if (!planter.cutout) return null;
+  return (
+    <img
+      src={cutoutSrc(planter.cutout)}
+      alt="Yellow 3D printed planter"
+      width={720}
+      height={720}
+      className="kk-cutout absolute inset-[9%] size-[82%]"
+    />
+  );
+}
+
+function HeroLabel({ children }: { children: ReactNode }) {
+  return (
+    <p className="relative mt-1 text-center font-display text-base italic md:text-xl">{children}</p>
   );
 }

@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Nfc, Search } from "lucide-react";
+import { useState } from "react";
 
-import { ArchPhoto } from "@/components/site/ArchPhoto";
+import { CutPiece, Paper, PhotoCutDefs } from "@/components/site/CutPaper";
 import { Eyebrow, PillLink, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
 import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
@@ -10,7 +11,6 @@ import { delay, useScrollReveal } from "@/components/site/motion";
 import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
   availableFirst,
-  heroPhotos,
   keychainGroups,
   keychains,
   nfc,
@@ -18,6 +18,7 @@ import {
   planter,
   tote,
   zipperPouch,
+  type Look,
   type Product,
 } from "@/content/shop";
 import { about, flair, market, orderSteps, site } from "@/content/site";
@@ -101,25 +102,25 @@ function ProductCard({
   featured?: boolean;
   index: number;
 }) {
+  const looks: (Look & { style?: string })[] = [product, ...(product.otherStyles ?? [])];
+  const [picked, setPicked] = useState(0);
+  const look = looks[picked] ?? product;
+
   return (
     <li
-      data-reveal
-      style={delay(index)}
+      data-reveal="stick"
+      style={delay(index % 4)}
       className={`kk-card group flex flex-col ${featured ? "col-span-2 lg:row-span-2" : ""}`}
     >
-      <div className="relative flex min-h-0 flex-col transition-transform lg:flex-1 duration-500 ease-out group-hover:-translate-y-1.5">
-        <ArchPhoto
-          photo={product.photo}
-          alt={`${product.name} keychain`}
-          placeholderLabel={product.name}
-          shape="dome"
-          className={`w-full transition-shadow duration-500 group-hover:shadow-[0_24px_40px_-28px_oklch(0.21_0.012_110/0.55)] ${featured ? "aspect-[7/6] lg:aspect-auto lg:flex-1" : "aspect-[7/6]"}`}
-          imgClassName="kk-swing transition-[scale] duration-700 ease-out group-hover:scale-[1.04]"
-        />
-      </div>
-      <div className="mt-3 flex items-baseline justify-between gap-3 px-0.5">
+      <CutPiece
+        look={look}
+        alt={`${product.name} keychain${look.style ? `, ${look.style.toLowerCase()}` : ""}`}
+        className="w-full"
+        imgClassName="kk-swing"
+      />
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 px-0.5">
         <h3
-          className={`font-display leading-tight ${featured ? "text-2xl md:text-3xl" : "text-lg md:text-xl"}`}
+          className={`font-display leading-tight ${featured ? "text-3xl md:text-4xl" : "text-lg md:text-xl"}`}
         >
           {product.name}
         </h3>
@@ -127,6 +128,21 @@ function ProductCard({
           {formatPrice(product.price)}
         </p>
       </div>
+      {looks.length > 1 && (
+        <div className="flex gap-4 px-0.5" role="group" aria-label={`${product.name} styles`}>
+          {looks.map((option, i) => (
+            <button
+              key={option.style}
+              type="button"
+              aria-pressed={i === picked}
+              onClick={() => setPicked(i)}
+              className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:text-foreground aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:underline"
+            >
+              {option.style}
+            </button>
+          ))}
+        </div>
+      )}
     </li>
   );
 }
@@ -169,7 +185,7 @@ function KeychainGroup({ group }: { group: string }) {
         <h3 className="font-display text-3xl md:text-4xl">{group}</h3>
         <span className="h-px flex-1 bg-foreground/15" />
       </div>
-      <ul className="mt-6 grid grid-flow-dense grid-cols-2 items-start gap-x-4 gap-y-8 lg:grid-cols-4 lg:items-stretch lg:gap-x-5">
+      <ul className="mt-6 grid grid-flow-dense grid-cols-2 items-start gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
         {ready.map((product, i) => (
           <ProductCard key={product.name} product={product} featured={i === 0} index={i} />
         ))}
@@ -184,6 +200,7 @@ function Index() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      <PhotoCutDefs />
       <MarketBar />
       <SiteHeader page="home" />
       <main>
@@ -197,8 +214,21 @@ function Index() {
             {keychainGroups.map((group) => (
               <KeychainGroup key={group} group={group} />
             ))}
-            <div className="mt-14 flex justify-center" data-reveal>
+            <div
+              className="mt-14 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
+              data-reveal
+            >
               <OrderButton />
+              <Link
+                to="/gallery"
+                className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-primary"
+              >
+                See the full gallery
+                <ArrowRight
+                  className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
           </div>
         </section>
@@ -210,15 +240,7 @@ function Index() {
               data-reveal
               className="kk-card group grid items-center gap-6 sm:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]"
             >
-              <div className="relative">
-                <ArchPhoto
-                  photo={planter.photo}
-                  alt={planter.name}
-                  placeholderLabel={planter.name}
-                  className="relative aspect-[3/4] w-full shadow-[0_24px_48px_-28px_oklch(0.21_0.012_110/0.7)]"
-                  imgClassName="transition-[scale] duration-700 group-hover:scale-105"
-                />
-              </div>
+              <CutPiece look={planter} alt="Yellow 3D printed planter" className="w-full" />
               <div className="min-w-0">
                 <Eyebrow>For your plant babies</Eyebrow>
                 <h2 className="mt-2 font-display text-4xl leading-tight md:text-5xl">
@@ -277,20 +299,21 @@ function Index() {
                       key={set.design}
                       className={`group text-center ${i === 1 ? "md:mt-12" : ""}`}
                     >
-                      <div
-                        className={`flex aspect-[3/4] items-end justify-center overflow-hidden rounded-t-full ${i === 0 ? "bg-sage-soft" : "bg-lavender-soft"}`}
-                      >
+                      <div className="relative aspect-square">
+                        <Paper
+                          shape={i === 0 ? "paper-hibiscus" : "mango"}
+                          tone={i === 0 ? "leaf" : "coral"}
+                          className="absolute inset-0 size-full transition-transform duration-700 group-hover:rotate-6"
+                        />
                         <ToteArt
                           design={set.design}
-                          className="w-[92%] transition-transform duration-500 group-hover:-translate-y-2"
+                          className="absolute inset-x-[7%] -top-[8%] w-[86%] transition-transform duration-500 group-hover:-translate-y-2"
                         />
                       </div>
-                      <div className="mt-3 flex aspect-[3/2] items-center justify-center overflow-hidden rounded-2xl bg-background">
-                        <PouchArt
-                          design={set.design}
-                          className="w-[82%] transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      </div>
+                      <PouchArt
+                        design={set.design}
+                        className="mx-auto mt-5 w-[82%] transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
                       <p className="mt-2 font-display text-lg italic">{set.label}</p>
                     </li>
                   ))}
@@ -391,11 +414,12 @@ function Index() {
             to="/thrift"
             className="group mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)] items-center gap-5 px-4 py-14 md:gap-10 md:px-8 md:py-20"
           >
-            <div
-              data-reveal
-              className="grid aspect-[3/4] w-24 place-items-center rounded-t-full bg-accent transition-transform duration-500 group-hover:-translate-y-1 md:w-40"
-            >
-              <LeafSprig className="h-16 w-8 text-foreground/60 md:h-24 md:w-12" />
+            <div data-reveal="stick" className="w-28 md:w-56">
+              <Paper
+                shape="paper-petals"
+                tone="plum"
+                className="aspect-square w-full transition-transform duration-700 group-hover:rotate-12"
+              />
             </div>
             <div className="min-w-0" data-reveal>
               <Eyebrow>Sneak peek · Thrift with Kris</Eyebrow>
@@ -416,13 +440,12 @@ function Index() {
         {/* Meet Kris */}
         <section className="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-6 md:mx-auto md:max-w-3xl md:gap-12">
-            <div data-reveal>
-              <ArchPhoto
-                photo={about.photo}
-                alt="Kris, the maker behind Kris Krafts"
-                placeholderLabel="Photo of Kris"
-                className="aspect-[4/5] w-full"
-              />
+            <div data-reveal="stick">
+              {about.photo ? (
+                <CutPiece look={{ photo: about.photo }} alt="Kris, the maker behind Kris Krafts" />
+              ) : (
+                <Paper shape="paper-palm" tone="leaf" className="aspect-square w-full" />
+              )}
             </div>
             <div className="min-w-0" data-reveal style={delay(1, 90)}>
               <h2 className="font-display text-4xl md:text-5xl">{about.title}</h2>

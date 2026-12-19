@@ -39,6 +39,12 @@
   --color-clay: var(--clay);
   --color-sand: var(--sand);
   --color-ink: var(--ink);
+  --color-pop-coral: var(--pop-coral);
+  --color-pop-sun: var(--pop-sun);
+  --color-pop-lagoon: var(--pop-lagoon);
+  --color-pop-plum: var(--pop-plum);
+  --color-pop-lilac: var(--pop-lilac);
+  --color-pop-leaf: var(--pop-leaf);
   --color-heat-0: var(--heat-0);
   --color-heat-1: var(--heat-1);
   --color-heat-2: var(--heat-2);
@@ -115,6 +121,13 @@
   --clay: oklch(0.7 0.08 50);
   --sand: oklch(0.925 0.028 80);
   --ink: oklch(0.21 0.012 110);
+  /* Cut-paper colours behind the products */
+  --pop-coral: oklch(0.68 0.18 32);
+  --pop-sun: oklch(0.85 0.15 86);
+  --pop-lagoon: oklch(0.56 0.09 198);
+  --pop-plum: oklch(0.37 0.1 350);
+  --pop-lilac: oklch(0.8 0.09 300);
+  --pop-leaf: oklch(0.48 0.08 155);
   /* Treasure hunt: freezing to on fire */
   --heat-0: oklch(0.72 0.09 255);
   --heat-1: oklch(0.78 0.08 200);
@@ -337,7 +350,36 @@
   transform: translateY(28px);
 }
 
+/* Cut paper: pieces get stuck down with a little spring, like a sticker. */
+@keyframes kk-stick {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(var(--from, -14deg));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.kk-stick {
+  animation: kk-stick 0.75s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+}
+.kk-cutout {
+  filter: drop-shadow(0 0.5rem 0.5rem oklch(0.21 0.012 110 / 0.32));
+}
+.reveal-ready [data-reveal="stick"] {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.75s cubic-bezier(0.3, 1.45, 0.5, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal="stick"]:not(.is-in) {
+  opacity: 0;
+  transform: scale(0.6) rotate(-12deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .kk-stick,
   .kk-line-in,
   .kk-fade,
   .kk-wipe,
