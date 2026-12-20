@@ -403,9 +403,11 @@ function Index() {
                 <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-tight md:text-6xl">
                   {market.title}
                 </h2>
-                <p className="mx-auto mt-5 max-w-md text-sm opacity-90 md:text-base">
-                  Freebies with purchases over {joinList(market.giftLevels.map(formatPrice))}.
-                </p>
+                {market.showFreebies && (
+                  <p className="mx-auto mt-5 max-w-md text-sm opacity-90 md:text-base">
+                    Freebies with purchases over {joinList(market.giftLevels.map(formatPrice))}.
+                  </p>
+                )}
               </div>
             </div>
           </section>

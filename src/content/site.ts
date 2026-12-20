@@ -52,6 +52,8 @@ export const showPrices = false;
 /** EDIT ME: the craft market banner. Set `show` to false to hide it. */
 export const market = {
   show: true,
+  /** EDIT ME: set to true to show the freebies line in the banner and pop-up. */
+  showFreebies: false,
   title: "Find us at Market at the Lawn, Dec 20th at Devon House",
   /** Spend more than these amounts (in J$) to get a free gift (shown on the homepage banner). */
   giftLevels: [1500, 3000, 5000],

@@ -11,7 +11,9 @@ import {
 import { market } from "@/content/site";
 import { formatPrice } from "@/lib/format";
 
-const giftLine = `Freebies with purchases over ${formatPrice(market.popupGiftLevel)}.`;
+const giftLine = market.showFreebies
+  ? `Freebies with purchases over ${formatPrice(market.popupGiftLevel)}.`
+  : "South Lawn, Devon House · 10am to 6pm.";
 
 /** Slim strip at the very top of the page. */
 export function MarketBar() {
@@ -57,7 +59,9 @@ export function MarketPopup() {
       <DialogContent className="max-w-[calc(100vw-2rem)] rounded-3xl border-primary bg-primary p-8 text-center text-primary-foreground sm:max-w-md">
         <LeafSprig className="mx-auto h-14 w-7 text-primary-foreground/80" />
         <DialogHeader className="items-center text-center sm:text-center">
-          <p className="text-xs uppercase tracking-[0.22em] text-primary-foreground/80">Come say hi</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-primary-foreground/80">
+            Come say hi
+          </p>
           <DialogTitle className="font-display text-3xl leading-tight font-normal">
             {market.title}
           </DialogTitle>
