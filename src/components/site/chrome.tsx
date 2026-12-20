@@ -62,7 +62,7 @@ const homeNav = [
   { label: "How to order", hash: "how-to-order" },
 ];
 
-export function SiteHeader({ page }: { page: "home" | "gallery" | "thrift" }) {
+export function SiteHeader({ page }: { page: "home" | "gallery" | "thrift" | "pay" }) {
   const cta =
     page !== "thrift"
       ? { href: site.krafts.dm, label: "Order via DM" }

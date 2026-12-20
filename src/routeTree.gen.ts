@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HuntRouteImport } from './routes/hunt'
+import { Route as PayRouteImport } from './routes/pay'
 import { Route as ThriftRouteImport } from './routes/thrift'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const HuntRoute = HuntRouteImport.update({
   path: '/hunt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayRoute = PayRouteImport.update({
+  id: '/pay',
+  path: '/pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ThriftRoute = ThriftRouteImport.update({
   id: '/thrift',
   path: '/thrift',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
+  '/pay': typeof PayRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
+  '/pay': typeof PayRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
+  '/pay': typeof PayRoute
   '/thrift': typeof ThriftRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/gallery' | '/hunt' | '/thrift'
+  fullPaths: '/' | '/gallery' | '/hunt' | '/pay' | '/thrift'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/gallery' | '/hunt' | '/thrift'
-  id: '__root__' | '/' | '/gallery' | '/hunt' | '/thrift'
+  to: '/' | '/gallery' | '/hunt' | '/pay' | '/thrift'
+  id: '__root__' | '/' | '/gallery' | '/hunt' | '/pay' | '/thrift'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GalleryRoute: typeof GalleryRoute
   HuntRoute: typeof HuntRoute
+  PayRoute: typeof PayRoute
   ThriftRoute: typeof ThriftRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HuntRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pay': {
+      id: '/pay'
+      path: '/pay'
+      fullPath: '/pay'
+      preLoaderRoute: typeof PayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/thrift': {
       id: '/thrift'
       path: '/thrift'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GalleryRoute: GalleryRoute,
   HuntRoute: HuntRoute,
+  PayRoute: PayRoute,
   ThriftRoute: ThriftRoute,
 }
 export const routeTree = rootRouteImport

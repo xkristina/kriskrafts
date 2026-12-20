@@ -73,3 +73,22 @@ export const flair = {
   workbenchTitle: "On the print bed",
   workbenchText: "These designs are coming soon. Follow along on Instagram to catch the drop.",
 };
+
+/** EDIT ME: the bank details on the /pay page. */
+export const payment = {
+  title: "Pay by bank transfer",
+  text: "Tap to copy each detail, then paste it into your banking app.",
+  details: [
+    { label: "Account name", value: "Kristena Bingham" },
+    { label: "Bank", value: "NCB" },
+    { label: "Branch", value: "University" },
+    { label: "Account type", value: "Savings" },
+    { label: "Account number", value: "404421492" },
+  ],
+  note: "NCB to NCB transfers usually arrive instantly. From other banks, they can take until the next business day.",
+  steps: [
+    "Copy the details above into your banking app.",
+    "Send the amount we tell you at the booth.",
+    "Show us your confirmation screen and we'll hand over your goodies.",
+  ],
+};
