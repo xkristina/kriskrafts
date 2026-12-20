@@ -173,7 +173,7 @@ export function Hero({ cta }: { cta: ReactNode }) {
               />
               <ToteArt design="hibiscus" className="absolute inset-x-[9%] -top-[12%] w-[82%]" />
             </div>
-            <HeroLabel>Totes, soon</HeroLabel>
+            <HeroLabel>Totes</HeroLabel>
           </Piece>
         </div>
       </div>
