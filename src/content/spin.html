@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kris Krafts spin to win</title>
+<meta name="claude:search" content="A spin-the-wheel prize game for a craft market booth. Visitors spin a colourful wheel for a free keychain, a mystery item for following on Instagram, or money off. Prizes can be edited on the page. Also called a prize wheel or wheel of fortune.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Newsreader:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#d9ccf2;--ink:#2d3826;--paper:#faf6ec;--coral:#e8603c;--sun:#f5c542}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button,.btn{font:700 17px "DM Sans",system-ui,sans-serif;min-height:48px;padding:10px 22px;border:0;border-radius:99px;background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{max-width:1080px;margin:auto;padding:24px 16px 36px;display:grid;gap:22px 44px;justify-items:center}
+header{text-align:center}h1{font-size:clamp(34px,8vw,52px)}header p{margin:8px 0 0}
+.w{position:relative;margin-top:14px;width:min(100%,520px,62vh);min-width:min(100%,300px)}
+#wheel{display:block;width:100%;border-radius:50%;box-shadow:0 10px 0 #b7a3dd}
+.pin{position:absolute;top:-28px;left:50%;width:38px;margin-left:-19px;z-index:1}
+#spin{position:absolute;inset:0;margin:auto;width:23%;height:23%;padding:0;border-radius:50%;border:5px solid var(--paper);font-size:clamp(17px,4.5vw,24px)}
+.how{background:var(--paper);border-radius:24px;padding:22px;width:100%;max-width:440px}
+.how h2{font-size:27px}ol{padding-left:24px;margin:12px 0}li{margin:6px 0}
+.how img{display:block;width:min(100%,230px);margin:0 auto 12px;border-radius:14px}
+.how .btn{width:100%}small{display:block;font-size:13px;margin-top:12px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}header{grid-column:1/-1}}
+</style>
+<main>
+<header><h1>Spin to win a free keychain</h1><p>One spin each. What will you land on?</p></header>
+<div class="w"><svg class="pin" viewBox="0 0 38 48" aria-hidden="true"><path d="M19 46 3 16a16 16 0 1 1 32 0Z" fill="#e8603c" stroke="#faf6ec" stroke-width="3"/></svg>
+<svg id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Prize wheel"></svg><button id="spin">Spin</button></div>
+<section class="how"><h2>How to play</h2>
+<ol><li>Spin the wheel</li><li>Land on <b>Mystery item</b>? Follow <b>@kriskrafts.ja</b> and like a post to get it</li><li>Show us your screen to claim</li></ol>
+<img src="/qr/kriskrafts-instagram.webp" alt="QR code for @kriskrafts.ja on Instagram">
+<a class="btn" href="https://www.instagram.com/kriskrafts.ja/" target="_blank" rel="noreferrer">Open our Instagram</a>
+<small><span id="odds"></span> Prizes only count when you spin on our phone at the booth. One turn per person, while prizes last. Discounts are for today, one per purchase. Not sponsored by or connected with Instagram.</small></section>
+</main>
+<style>
+details{max-width:1080px;margin:auto;padding:0 16px 40px}summary{min-height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:underline}
+#ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0}
+label{font-size:14px}input{width:100%;min-height:44px;font:16px "DM Sans",sans-serif;border:1px solid #8d7db0;border-radius:10px;padding:8px 12px;background:#fff;color:var(--ink)}
+</style>
+<details id="staff" hidden><summary>Booth staff: change the prizes</summary><label for="every">Free keychain once every how many spins?</label><input id="every" type="number" inputmode="numeric" min="1" max="500"><p id="left" style="font-size:15px" aria-live="polite"></p><div id="ed"></div><button id="reset">Reset prizes</button> <button id="restart">Restart count</button>
+<p style="font-size:15px">Slice 1 only comes up when the count is reached. The other 11 share the rest of the spins equally, so repeat one to make it more likely. Keep "mystery" in a slice's name to ask for the Instagram follow. Prizes and the count are saved on this phone only, so use one phone.</p></details>
+<style>
+dialog{border:0;border-radius:28px;padding:34px 24px;width:min(92vw,430px);text-align:center;background:var(--sun);color:var(--ink)}
+dialog::backdrop{background:#2d3826cc}dialog h2{font-size:42px;margin:8px 0 12px;overflow-wrap:anywhere}dialog p{margin:0 0 20px}dialog img{width:170px;border-radius:14px;margin:0 0 16px}
+</style>
+<dialog id="win" aria-labelledby="prize"><div id="lead"></div><h2 id="prize"></h2><p id="msg"></p><img id="qr" alt="QR code for @kriskrafts.ja on Instagram" hidden><br><button id="next">Next player</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),KEY='kk-prizes-v2',CKEY='kk-count-v2';
+const base=['Free keychain','Mystery item','High five','J$100 off','Mystery item','So close','Selfie with us','Mystery item','J$200 off a tote','Next time','Mystery item','Dance break'];
+const six=[['#e8603c','#231a14'],['#faf6ec','#2d3826'],['#2f7f86','#fff'],['#f5c542','#2d3826'],['#5e2746','#fff'],['#3f6b4d','#fff']],cols=[...six,...six];
+let C={n:0,every:10};
+try{const c=JSON.parse(localStorage.getItem(CKEY));if(c&&c.n>=0&&c.every>=1)C={n:Math.floor(c.n),every:Math.floor(c.every)}}catch{}
+function count(){try{localStorage.setItem(CKEY,JSON.stringify(C))}catch{}
+ const l=Math.max(1,C.every-C.n);$('left').textContent=l===1?'The next spin wins the keychain.':`Keychain comes up in ${l} spins.`;
+ $('odds').textContent=`1 in ${C.every} spins wins a free keychain.`}
+let P=[...base],turn=0,busy=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===12)P=s.map(String)}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const NS='http://www.w3.org/2000/svg',mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const g=mk('g',{});$('wheel').append(mk('circle',{r:200,fill:'#2d3826'}),g);
+const pt=a=>[190*Math.sin(a*Math.PI/180),-190*Math.cos(a*Math.PI/180)].join(' ');
+function draw(){g.replaceChildren(...P.flatMap((p,i)=>{
+ const s=mk('path',{d:`M0 0L${pt(i*30-15)}A190 190 0 0 1 ${pt(i*30+15)}Z`,fill:cols[i][0],stroke:'#faf6ec','stroke-width':2});
+ const t=mk('text',{transform:`rotate(${i*30-90})`,x:114,y:0,'text-anchor':'middle','dominant-baseline':'central',fill:cols[i][1],'font-family':'DM Sans,sans-serif','font-weight':700,'font-size':Math.min(18,205/Math.max(p.length,1))});
+ t.textContent=p;return[s,t]}))}
+const place=()=>{g.style.transform=`rotate(${turn}deg)`};
+function edit(){$('ed').replaceChildren(...P.map((p,i)=>{const l=document.createElement('label'),n=document.createElement('input');l.textContent='Slice '+(i+1);n.id='slice'+i;n.maxLength=20;n.value=p;n.oninput=()=>{P[i]=n.value;draw();save()};l.append(n);return l}))}
+$('reset').onclick=()=>{if(busy)return;P=[...base];save();draw();edit()};
+$('every').value=C.every;
+$('every').oninput=()=>{const v=Math.floor(+$('every').value);if(v>=1&&v<=500){C.every=v;count()}};
+$('every').onblur=()=>{$('every').value=C.every};
+$('restart').onclick=()=>{if(busy)return;C.n=0;count()};
+$('spin').onclick=()=>{if(busy)return;busy=true;$('spin').disabled=true;
+ C.n++;const win=C.n>=C.every;if(win)C.n=0;
+ const i=win?0:1+crypto.getRandomValues(new Uint32Array(1))[0]%11,prize=P[i];
+ const land=((-i*30+(Math.random()*22-11))%360+360)%360,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ turn=Math.ceil(turn/360)*360+360*5+land;
+ g.style.transition=still?'none':'transform 4.5s cubic-bezier(.12,.7,.1,1)';place();
+ setTimeout(()=>{count();show(prize)},still?100:4700)};
+function show(p){const again=/again/i.test(p),lose=/next time|so close|no luck/i.test(p),myst=/mystery/i.test(p),fun=/high five|selfie|dance/i.test(p);
+ $('qr').hidden=!myst;if(myst)$('qr').src=document.querySelector('.how img').src;
+ $('lead').textContent=again?'Lucky you':lose?'Not this time':fun?'You landed on':myst?'Follow us to get a':'You won';$('prize').textContent=p||'A surprise';
+ $('msg').textContent=again?'Take another turn.':lose?'Thanks for playing. Have a look around.':fun?'Just for fun, no prize this time. Thanks for playing.':myst?'Follow @kriskrafts.ja, like a post and show us.':'Show this screen at the booth to claim it.';
+ $('next').textContent=again?'Spin again':'Next player';$('win').showModal()}
+$('next').onclick=()=>$('win').close();
+$('win').addEventListener('close',()=>{busy=false;$('spin').disabled=false});
+$('staff').hidden=!new URLSearchParams(location.search).has('staff');
+draw();edit();place();count();
+}</script></body></html>
