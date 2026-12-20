@@ -8,7 +8,6 @@ import { InstagramIcon, LeafSprig } from "@/components/site/decor";
 import { MarketBar, MarketPopup } from "@/components/site/MarketAnnouncement";
 import { Hero } from "@/components/site/Hero";
 import { delay, useScrollReveal } from "@/components/site/motion";
-import { PouchArt, ToteArt, type ToteDesign } from "@/components/site/ToteArt";
 import {
   availableFirst,
   keychainGroups,
@@ -17,6 +16,7 @@ import {
   phoneStand,
   planter,
   tote,
+  totePhotos,
   zipperPouch,
   type Look,
   type Product,
@@ -44,10 +44,6 @@ export const Route = createFileRoute("/")({
 });
 
 /** The sample designs shown as a matching tote and pouch. */
-const sampleSets: { design: ToteDesign; label: string }[] = [
-  { design: "arches", label: "Sage arches" },
-  { design: "hibiscus", label: "Hibiscus" },
-];
 const stepIcons = [Search, MessageCircle, MapPin];
 
 function OrderButton({ className, variant }: { className?: string; variant?: "solid" | "light" }) {
@@ -296,33 +292,21 @@ function Index() {
               </div>
 
               <div data-reveal style={delay(2, 90)}>
-                <ul className="grid grid-cols-2 gap-4">
-                  {sampleSets.map((set, i) => (
-                    <li
-                      key={set.design}
-                      className={`group text-center ${i === 1 ? "md:mt-12" : ""}`}
-                    >
-                      <div className="relative aspect-square">
-                        <Paper
-                          shape={i === 0 ? "paper-hibiscus" : "mango"}
-                          tone={i === 0 ? "leaf" : "coral"}
-                          className="absolute inset-0 size-full transition-transform duration-700 group-hover:rotate-6"
-                        />
-                        <ToteArt
-                          design={set.design}
-                          className="absolute inset-x-[7%] -top-[8%] w-[86%] transition-transform duration-500 group-hover:-translate-y-2"
-                        />
-                      </div>
-                      <PouchArt
-                        design={set.design}
-                        className="mx-auto mt-5 w-[82%] transition-transform duration-500 group-hover:scale-[1.03]"
+                <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {totePhotos.map((t, i) => (
+                    <li key={t.label} className={`group ${i % 3 === 1 ? "sm:mt-8" : ""}`}>
+                      <img
+                        src={t.photo}
+                        alt={`${t.label} hand-painted tote`}
+                        loading="lazy"
+                        className="aspect-[4/5] w-full rounded-2xl object-cover transition-transform duration-500 group-hover:-translate-y-1"
                       />
-                      <p className="mt-2 font-display text-lg italic">{set.label}</p>
+                      <p className="mt-2 text-center font-display text-lg italic">{t.label}</p>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-4 text-center text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">
-                  Illustrated samples · matching tote and pouch · photos coming soon
+                  Each tote is one of a kind · DM to order
                 </p>
               </div>
             </div>

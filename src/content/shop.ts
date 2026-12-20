@@ -249,15 +249,23 @@ export const phoneStand: Product = {
 export const tote: Product = {
   name: "Hand-painted totes",
   price: 3000,
-  description: "Canvas tote bags, each one painted by hand.",
-  comingSoon: true,
+  description:
+    "Canvas tote bags, each one painted by hand. One of a kind, so once it's gone, it's gone.",
 };
+
+/** EDIT ME: photos of the painted totes, in the order they show. */
+export const totePhotos = [
+  { photo: "/products/totes/no-bad-vibes.jpg", label: "No Bad Vibes" },
+  { photo: "/products/totes/blueberries.jpg", label: "Blueberries" },
+  { photo: "/products/totes/green-arches.jpg", label: "Green Arches" },
+  { photo: "/products/totes/sunburst.jpg", label: "Sunburst" },
+  { photo: "/products/totes/grumpy-cat.jpg", label: "Grumpy Cat" },
+];
 
 export const zipperPouch: Product = {
   name: "Zipper pouches",
   price: 1300,
   description: "Hand-painted canvas pouches with a zip.",
-  comingSoon: true,
 };
 
 /** NFC keychains: change `status` when they launch. */
