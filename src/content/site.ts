@@ -83,10 +83,10 @@ export const payment = {
     { label: "Bank", value: "NCB" },
     { label: "Branch", value: "University" },
     { label: "Account type", value: "Savings" },
-    { label: "Payee type", value: "Individual" },
+    { label: "Payee type", value: "Personal" },
     { label: "Account number", value: "404421492" },
   ],
-  note: "This is a personal savings account, not a business account. If your app asks, choose Individual or Personal as the payee type. NCB to NCB transfers usually arrive instantly. From other banks, they can take until the next business day.",
+  note: "This is a personal savings account, not a business account. If your app asks, choose Personal as the payee type. NCB to NCB transfers usually arrive instantly. From other banks, they can take until the next business day.",
   steps: [
     "Copy the details above into your banking app.",
     "Send the amount we tell you at the booth.",
