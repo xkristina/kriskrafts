@@ -43,11 +43,9 @@ export const keychainGroups = ["Patois", "Mood", "More"] as const;
 /** The top of the homepage: which keychains take turns in the big shape, in order. */
 export const heroKeychains = [
   "I'm Cooked",
-  "Dutty",
   "Mango",
   "A Money Mi Want",
   "Hibiscus",
-  "Mad Inna Clouds",
   "Palm Tree",
 ];
 
@@ -100,48 +98,6 @@ export const keychains: Product[] = [
     photo: "/products/island-map.jpg",
     cutout: "island-map",
     tone: "lagoon",
-  },
-  {
-    name: "Dutty",
-    group: "Patois",
-    price: 800,
-    photo: "/products/dutty.jpg",
-    cutout: "dutty",
-    tone: "plum",
-    style: "Pink",
-    otherStyles: [
-      {
-        style: "Lavender",
-        photo: "/products/dutty-lavender.jpg",
-        cutout: "dutty-lavender",
-        tone: "sun",
-      },
-    ],
-  },
-  {
-    name: "Mad Inna Clouds",
-    group: "Patois",
-    price: 800,
-    photo: "/products/mad-inna-clouds.jpg",
-    cutout: "mad-inna-clouds",
-    tone: "coral",
-    style: "Wide",
-    otherStyles: [
-      {
-        style: "Tall",
-        photo: "/products/mad-inna-clouds-tall.jpg",
-        cutout: "mad-inna-clouds-tall",
-        tone: "lilac",
-      },
-    ],
-  },
-  {
-    name: "Lotto Different",
-    group: "Patois",
-    price: 800,
-    photo: "/products/lotto-different.jpg",
-    cutout: "lotto-different",
-    tone: "lilac",
   },
   { name: "Wah Gwaan", group: "Patois", price: 800, comingSoon: true },
   { name: "Yaad", group: "Patois", price: 800, comingSoon: true },
