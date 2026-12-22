@@ -156,20 +156,17 @@ export const keychains: Product[] = [
     name: "Hibiscus",
     group: "More",
     price: 800,
-    photo: "/products/hibiscus.jpg",
-    cutout: "hibiscus",
-    tone: "leaf",
-  },
-  {
-    name: "Blossom",
-    group: "More",
-    price: 800,
-    photo: "/products/blossom.jpg",
-    cutout: "blossom",
+    photo: "/products/hibiscus-purple.jpg",
+    cutout: "hibiscus-purple",
     tone: "sun",
-    style: "Lavender",
+    style: "Purple & pink",
     otherStyles: [
-      { style: "Pink", photo: "/products/blossom-pink.jpg", cutout: "blossom-pink", tone: "plum" },
+      {
+        style: "Blue",
+        photo: "/products/hibiscus-blue.jpg",
+        cutout: "hibiscus-blue",
+        tone: "coral",
+      },
     ],
   },
   {
@@ -236,7 +233,6 @@ export const nfc = {
  * Once one is for sale, move it up into `keychains` and give it a price.
  */
 export const galleryOnly: (Look & { name: string; style?: string })[] = [
-  { name: "Hibiscus", style: "Blue", cutout: "hibiscus-blue", tone: "sun" },
   { name: "Splash", cutout: "splash", tone: "coral" },
   { name: "Record", style: "Black", cutout: "record-black", tone: "lilac" },
   { name: "Record", style: "Red", cutout: "record-red", tone: "lagoon" },
