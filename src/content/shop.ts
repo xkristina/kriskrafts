@@ -207,13 +207,13 @@ export const tote: Product = {
 };
 
 /** EDIT ME: photos of the painted totes, in the order they show. */
-export const totePhotos = [
-  { photo: "/products/totes/no-bad-vibes.jpg", label: "No Bad Vibes" },
-  { photo: "/products/totes/blueberries.jpg", label: "Blueberries" },
-  { photo: "/products/totes/green-arches.jpg", label: "Green Arches" },
-  { photo: "/products/totes/sunburst.jpg", label: "Sunburst" },
-  { photo: "/products/totes/grumpy-cat.jpg", label: "Grumpy Cat" },
-];
+export const totePhotos: { photo: string; label: string; shape: ShapeName; tone: Tone }[] = [
+  { photo: "/products/totes/no-bad-vibes.webp", label: "No Bad Vibes", shape: "paper-petals", tone: "lagoon" },
+  { photo: "/products/totes/blueberries.webp", label: "Blueberries", shape: "blossom", tone: "sun" },
+  { photo: "/products/totes/green-arches.webp", label: "Green Arches", shape: "paper-hibiscus", tone: "lilac" },
+  { photo: "/products/totes/sunburst.webp", label: "Sunburst", shape: "paper-leaf", tone: "coral" },
+  { photo: "/products/totes/grumpy-cat.webp", label: "Grumpy Cat", shape: "paper-palm", tone: "leaf" },
+]
 
 export const zipperPouch: Product = {
   name: "Zipper pouches",

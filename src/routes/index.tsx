@@ -295,12 +295,19 @@ function Index() {
                 <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {totePhotos.map((t, i) => (
                     <li key={t.label} className={`group ${i % 3 === 1 ? "sm:mt-8" : ""}`}>
-                      <img
-                        src={t.photo}
-                        alt={`${t.label} hand-painted tote`}
-                        loading="lazy"
-                        className="aspect-[4/5] w-full rounded-2xl object-cover transition-transform duration-500 group-hover:-translate-y-1"
-                      />
+                      <div className="relative aspect-[4/5]">
+                        <Paper
+                          shape={t.shape}
+                          tone={t.tone}
+                          className={`absolute inset-x-[4%] top-[12%] w-[92%] ${i % 2 ? "rotate-6" : "-rotate-6"}`}
+                        />
+                        <img
+                          src={t.photo}
+                          alt={`${t.label} hand-painted tote`}
+                          loading="lazy"
+                          className="absolute inset-0 size-full object-contain drop-shadow-[0_10px_14px_rgba(40,20,50,0.22)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:-rotate-1"
+                        />
+                      </div>
                       <p className="mt-2 text-center font-display text-lg italic">{t.label}</p>
                     </li>
                   ))}
