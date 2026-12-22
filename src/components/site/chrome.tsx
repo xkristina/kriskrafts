@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { InstagramIcon, LeafSprig } from "@/components/site/decor";
 import { tote } from "@/content/shop";
-import { site } from "@/content/site";
+import { onlineOrders, site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const pill =
@@ -62,7 +62,11 @@ const homeNav = [
   { label: "How to order", hash: "how-to-order" },
 ];
 
-export function SiteHeader({ page }: { page: "home" | "gallery" | "thrift" | "pay" | "links" }) {
+export function SiteHeader({
+  page,
+}: {
+  page: "home" | "gallery" | "thrift" | "pay" | "links" | "order";
+}) {
   const cta =
     page !== "thrift"
       ? { href: site.krafts.dm, label: "Order via DM" }
@@ -130,6 +134,16 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 text-sm opacity-70">{site.location}</p>
+          {onlineOrders && (
+            <p className="mt-2 flex gap-5 text-sm">
+              <Link to="/order" className="py-2 underline underline-offset-4 hover:opacity-80">
+                Order online
+              </Link>
+              <Link to="/track" className="py-2 underline underline-offset-4 hover:opacity-80">
+                Track an order
+              </Link>
+            </p>
+          )}
         </div>
         <ul className="flex flex-col gap-3 sm:flex-row sm:gap-8">
           {accounts.map((account) => (

@@ -13,9 +13,21 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as HuntRouteImport } from './routes/hunt'
 import { Route as LinksRouteImport } from './routes/links'
+import { Route as OrderRouteImport } from './routes/order'
 import { Route as PayRouteImport } from './routes/pay'
 import { Route as SpinRouteImport } from './routes/spin'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as ThriftRouteImport } from './routes/thrift'
+import { Route as TrackRouteImport } from './routes/track'
+import { Route as ApiV1OrdersRouteImport } from './routes/api/v1/orders'
+import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
+import { Route as ApiV1SessionRouteImport } from './routes/api/v1/session'
+import { Route as ApiV1AdminOrdersRouteImport } from './routes/api/v1/admin/orders'
+import { Route as ApiV1AdminProductsRouteImport } from './routes/api/v1/admin/products'
+import { Route as ApiV1AdminReportsRouteImport } from './routes/api/v1/admin/reports'
+import { Route as ApiV1OrdersReferenceRouteImport } from './routes/api/v1/orders_.$reference'
+import { Route as ApiV1AdminOrdersIdRouteImport } from './routes/api/v1/admin/orders_.$id'
+import { Route as ApiV1AdminProductsIdStockRouteImport } from './routes/api/v1/admin/products_.$id.stock'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +49,11 @@ const LinksRoute = LinksRouteImport.update({
   path: '/links',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrderRoute = OrderRouteImport.update({
+  id: '/order',
+  path: '/order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PayRoute = PayRouteImport.update({
   id: '/pay',
   path: '/pay',
@@ -47,29 +64,109 @@ const SpinRoute = SpinRouteImport.update({
   path: '/spin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ThriftRoute = ThriftRouteImport.update({
   id: '/thrift',
   path: '/thrift',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrackRoute = TrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1OrdersRoute = ApiV1OrdersRouteImport.update({
+  id: '/api/v1/orders',
+  path: '/api/v1/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProductsRoute = ApiV1ProductsRouteImport.update({
+  id: '/api/v1/products',
+  path: '/api/v1/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1SessionRoute = ApiV1SessionRouteImport.update({
+  id: '/api/v1/session',
+  path: '/api/v1/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AdminOrdersRoute = ApiV1AdminOrdersRouteImport.update({
+  id: '/api/v1/admin/orders',
+  path: '/api/v1/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AdminProductsRoute = ApiV1AdminProductsRouteImport.update({
+  id: '/api/v1/admin/products',
+  path: '/api/v1/admin/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AdminReportsRoute = ApiV1AdminReportsRouteImport.update({
+  id: '/api/v1/admin/reports',
+  path: '/api/v1/admin/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1OrdersReferenceRoute = ApiV1OrdersReferenceRouteImport.update({
+  id: '/api/v1/orders_/$reference',
+  path: '/api/v1/orders/$reference',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AdminOrdersIdRoute = ApiV1AdminOrdersIdRouteImport.update({
+  id: '/api/v1/admin/orders_/$id',
+  path: '/api/v1/admin/orders/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AdminProductsIdStockRoute =
+  ApiV1AdminProductsIdStockRouteImport.update({
+    id: '/api/v1/admin/products_/$id/stock',
+    path: '/api/v1/admin/products/$id/stock',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/links': typeof LinksRoute
+  '/order': typeof OrderRoute
   '/pay': typeof PayRoute
   '/spin': typeof SpinRoute
+  '/studio': typeof StudioRoute
   '/thrift': typeof ThriftRoute
+  '/track': typeof TrackRoute
+  '/api/v1/orders': typeof ApiV1OrdersRoute
+  '/api/v1/products': typeof ApiV1ProductsRoute
+  '/api/v1/session': typeof ApiV1SessionRoute
+  '/api/v1/admin/orders': typeof ApiV1AdminOrdersRoute
+  '/api/v1/admin/products': typeof ApiV1AdminProductsRoute
+  '/api/v1/admin/reports': typeof ApiV1AdminReportsRoute
+  '/api/v1/orders/$reference': typeof ApiV1OrdersReferenceRoute
+  '/api/v1/admin/orders/$id': typeof ApiV1AdminOrdersIdRoute
+  '/api/v1/admin/products/$id/stock': typeof ApiV1AdminProductsIdStockRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/links': typeof LinksRoute
+  '/order': typeof OrderRoute
   '/pay': typeof PayRoute
   '/spin': typeof SpinRoute
+  '/studio': typeof StudioRoute
   '/thrift': typeof ThriftRoute
+  '/track': typeof TrackRoute
+  '/api/v1/orders': typeof ApiV1OrdersRoute
+  '/api/v1/products': typeof ApiV1ProductsRoute
+  '/api/v1/session': typeof ApiV1SessionRoute
+  '/api/v1/admin/orders': typeof ApiV1AdminOrdersRoute
+  '/api/v1/admin/products': typeof ApiV1AdminProductsRoute
+  '/api/v1/admin/reports': typeof ApiV1AdminReportsRoute
+  '/api/v1/orders/$reference': typeof ApiV1OrdersReferenceRoute
+  '/api/v1/admin/orders/$id': typeof ApiV1AdminOrdersIdRoute
+  '/api/v1/admin/products/$id/stock': typeof ApiV1AdminProductsIdStockRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,25 +174,86 @@ export interface FileRoutesById {
   '/gallery': typeof GalleryRoute
   '/hunt': typeof HuntRoute
   '/links': typeof LinksRoute
+  '/order': typeof OrderRoute
   '/pay': typeof PayRoute
   '/spin': typeof SpinRoute
+  '/studio': typeof StudioRoute
   '/thrift': typeof ThriftRoute
+  '/track': typeof TrackRoute
+  '/api/v1/orders': typeof ApiV1OrdersRoute
+  '/api/v1/products': typeof ApiV1ProductsRoute
+  '/api/v1/session': typeof ApiV1SessionRoute
+  '/api/v1/admin/orders': typeof ApiV1AdminOrdersRoute
+  '/api/v1/admin/products': typeof ApiV1AdminProductsRoute
+  '/api/v1/admin/reports': typeof ApiV1AdminReportsRoute
+  '/api/v1/orders_/$reference': typeof ApiV1OrdersReferenceRoute
+  '/api/v1/admin/orders_/$id': typeof ApiV1AdminOrdersIdRoute
+  '/api/v1/admin/products_/$id/stock': typeof ApiV1AdminProductsIdStockRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/gallery' | '/hunt' | '/links' | '/pay' | '/spin' | '/thrift'
+    | '/'
+    | '/gallery'
+    | '/hunt'
+    | '/links'
+    | '/order'
+    | '/pay'
+    | '/spin'
+    | '/studio'
+    | '/thrift'
+    | '/track'
+    | '/api/v1/orders'
+    | '/api/v1/products'
+    | '/api/v1/session'
+    | '/api/v1/admin/orders'
+    | '/api/v1/admin/products'
+    | '/api/v1/admin/reports'
+    | '/api/v1/orders/$reference'
+    | '/api/v1/admin/orders/$id'
+    | '/api/v1/admin/products/$id/stock'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/gallery' | '/hunt' | '/links' | '/pay' | '/spin' | '/thrift'
+  to:
+    | '/'
+    | '/gallery'
+    | '/hunt'
+    | '/links'
+    | '/order'
+    | '/pay'
+    | '/spin'
+    | '/studio'
+    | '/thrift'
+    | '/track'
+    | '/api/v1/orders'
+    | '/api/v1/products'
+    | '/api/v1/session'
+    | '/api/v1/admin/orders'
+    | '/api/v1/admin/products'
+    | '/api/v1/admin/reports'
+    | '/api/v1/orders/$reference'
+    | '/api/v1/admin/orders/$id'
+    | '/api/v1/admin/products/$id/stock'
   id:
     | '__root__'
     | '/'
     | '/gallery'
     | '/hunt'
     | '/links'
+    | '/order'
     | '/pay'
     | '/spin'
+    | '/studio'
     | '/thrift'
+    | '/track'
+    | '/api/v1/orders'
+    | '/api/v1/products'
+    | '/api/v1/session'
+    | '/api/v1/admin/orders'
+    | '/api/v1/admin/products'
+    | '/api/v1/admin/reports'
+    | '/api/v1/orders_/$reference'
+    | '/api/v1/admin/orders_/$id'
+    | '/api/v1/admin/products_/$id/stock'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -103,9 +261,21 @@ export interface RootRouteChildren {
   GalleryRoute: typeof GalleryRoute
   HuntRoute: typeof HuntRoute
   LinksRoute: typeof LinksRoute
+  OrderRoute: typeof OrderRoute
   PayRoute: typeof PayRoute
   SpinRoute: typeof SpinRoute
+  StudioRoute: typeof StudioRoute
   ThriftRoute: typeof ThriftRoute
+  TrackRoute: typeof TrackRoute
+  ApiV1OrdersRoute: typeof ApiV1OrdersRoute
+  ApiV1ProductsRoute: typeof ApiV1ProductsRoute
+  ApiV1SessionRoute: typeof ApiV1SessionRoute
+  ApiV1AdminOrdersRoute: typeof ApiV1AdminOrdersRoute
+  ApiV1AdminProductsRoute: typeof ApiV1AdminProductsRoute
+  ApiV1AdminReportsRoute: typeof ApiV1AdminReportsRoute
+  ApiV1OrdersReferenceRoute: typeof ApiV1OrdersReferenceRoute
+  ApiV1AdminOrdersIdRoute: typeof ApiV1AdminOrdersIdRoute
+  ApiV1AdminProductsIdStockRoute: typeof ApiV1AdminProductsIdStockRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -138,6 +308,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LinksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/order': {
+      id: '/order'
+      path: '/order'
+      fullPath: '/order'
+      preLoaderRoute: typeof OrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pay': {
       id: '/pay'
       path: '/pay'
@@ -152,11 +329,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/thrift': {
       id: '/thrift'
       path: '/thrift'
       fullPath: '/thrift'
       preLoaderRoute: typeof ThriftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track': {
+      id: '/track'
+      path: '/track'
+      fullPath: '/track'
+      preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/orders': {
+      id: '/api/v1/orders'
+      path: '/api/v1/orders'
+      fullPath: '/api/v1/orders'
+      preLoaderRoute: typeof ApiV1OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/products': {
+      id: '/api/v1/products'
+      path: '/api/v1/products'
+      fullPath: '/api/v1/products'
+      preLoaderRoute: typeof ApiV1ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/session': {
+      id: '/api/v1/session'
+      path: '/api/v1/session'
+      fullPath: '/api/v1/session'
+      preLoaderRoute: typeof ApiV1SessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/admin/orders': {
+      id: '/api/v1/admin/orders'
+      path: '/api/v1/admin/orders'
+      fullPath: '/api/v1/admin/orders'
+      preLoaderRoute: typeof ApiV1AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/admin/products': {
+      id: '/api/v1/admin/products'
+      path: '/api/v1/admin/products'
+      fullPath: '/api/v1/admin/products'
+      preLoaderRoute: typeof ApiV1AdminProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/admin/reports': {
+      id: '/api/v1/admin/reports'
+      path: '/api/v1/admin/reports'
+      fullPath: '/api/v1/admin/reports'
+      preLoaderRoute: typeof ApiV1AdminReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/orders_/$reference': {
+      id: '/api/v1/orders_/$reference'
+      path: '/api/v1/orders/$reference'
+      fullPath: '/api/v1/orders/$reference'
+      preLoaderRoute: typeof ApiV1OrdersReferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/admin/orders_/$id': {
+      id: '/api/v1/admin/orders_/$id'
+      path: '/api/v1/admin/orders/$id'
+      fullPath: '/api/v1/admin/orders/$id'
+      preLoaderRoute: typeof ApiV1AdminOrdersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/admin/products_/$id/stock': {
+      id: '/api/v1/admin/products_/$id/stock'
+      path: '/api/v1/admin/products/$id/stock'
+      fullPath: '/api/v1/admin/products/$id/stock'
+      preLoaderRoute: typeof ApiV1AdminProductsIdStockRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -167,9 +421,21 @@ const rootRouteChildren: RootRouteChildren = {
   GalleryRoute: GalleryRoute,
   HuntRoute: HuntRoute,
   LinksRoute: LinksRoute,
+  OrderRoute: OrderRoute,
   PayRoute: PayRoute,
   SpinRoute: SpinRoute,
+  StudioRoute: StudioRoute,
   ThriftRoute: ThriftRoute,
+  TrackRoute: TrackRoute,
+  ApiV1OrdersRoute: ApiV1OrdersRoute,
+  ApiV1ProductsRoute: ApiV1ProductsRoute,
+  ApiV1SessionRoute: ApiV1SessionRoute,
+  ApiV1AdminOrdersRoute: ApiV1AdminOrdersRoute,
+  ApiV1AdminProductsRoute: ApiV1AdminProductsRoute,
+  ApiV1AdminReportsRoute: ApiV1AdminReportsRoute,
+  ApiV1OrdersReferenceRoute: ApiV1OrdersReferenceRoute,
+  ApiV1AdminOrdersIdRoute: ApiV1AdminOrdersIdRoute,
+  ApiV1AdminProductsIdStockRoute: ApiV1AdminProductsIdStockRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

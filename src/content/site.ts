@@ -50,6 +50,24 @@ export const orderSteps = [
 /** EDIT ME: set to true to show prices on the shop, gallery and thrift pages again. */
 export const showPrices = false;
 
+/**
+ * EDIT ME: set to true to take order requests on the site (/order), as well as by DM.
+ * The database has to be set up first: see "Orders and stock" in README.md.
+ */
+export const onlineOrders = false;
+
+/** EDIT ME: the words on the order and tracking pages. */
+export const ordering = {
+  title: "Send us an order",
+  text: "Pick your pieces and tell us how to reach you. Nothing to pay yet: we'll message you to confirm the details.",
+  offTitle: "Order by DM",
+  offText: "We're taking orders on Instagram for now. Send us a message with what you'd like.",
+  sentTitle: "Got it, thank you!",
+  sentText: "Save your reference. You can use it to check on your order any time.",
+  trackTitle: "Track your order",
+  trackText: "Type in the reference we gave you. It starts with KK.",
+};
+
 /** EDIT ME: the craft market banner. Set `show` to false to hide it. */
 export const market = {
   show: true,

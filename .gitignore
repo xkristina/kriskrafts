@@ -33,3 +33,10 @@ dist-ssr
 
 # Vercel build output
 .vercel
+
+# Playwright
+test-results/
+playwright-report/
+
+# Secrets such as DATABASE_URL
+.env
