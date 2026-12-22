@@ -211,7 +211,7 @@ export const totePhotos: { photo: string; label: string; shape: ShapeName; tone:
   { photo: "/products/totes/no-bad-vibes.webp", label: "No Bad Vibes", shape: "paper-petals", tone: "lagoon" },
   { photo: "/products/totes/blueberries.webp", label: "Blueberries", shape: "blossom", tone: "sun" },
   { photo: "/products/totes/green-arches.webp", label: "Green Arches", shape: "paper-hibiscus", tone: "lilac" },
-  { photo: "/products/totes/sunburst.webp", label: "Sunburst", shape: "paper-leaf", tone: "coral" },
+  { photo: "/products/totes/sunburst.webp", label: "Sunburst", shape: "hibiscus", tone: "coral" },
   { photo: "/products/totes/grumpy-cat.webp", label: "Grumpy Cat", shape: "paper-palm", tone: "leaf" },
 ]
 
