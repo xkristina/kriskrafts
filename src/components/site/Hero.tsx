@@ -102,6 +102,9 @@ export function Hero({ cta }: { cta: ReactNode }) {
           <div className="kk-fade" style={{ animationDelay: "100ms" }}>
             <Eyebrow>{hero.eyebrow}</Eyebrow>
           </div>
+          {hero.headline.length === 0 ? (
+            <h1 className="sr-only">Kris Krafts</h1>
+          ) : (
           <h1 className="mt-4 font-display text-[3.6rem] leading-[1] tracking-tight md:text-[2.9rem] lg:text-[5.2rem]">
             {hero.headline.map((line, index) => (
               <span key={line} className="kk-line">
@@ -116,6 +119,7 @@ export function Hero({ cta }: { cta: ReactNode }) {
               </span>
             ))}
           </h1>
+          )}
           <p
             className="kk-fade mt-7 max-w-md text-base text-muted-foreground md:text-lg"
             style={{ animationDelay: "650ms" }}

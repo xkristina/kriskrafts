@@ -21,7 +21,8 @@ export const site = {
 /** EDIT ME: the hero at the top of the homepage. */
 export const hero = {
   eyebrow: "Handmade in Kingston, Jamaica",
-  headline: ["Small makes.", "Big personality."],
+  /** Leave empty to hide the big headline. */
+  headline: [] as string[],
   text: "3D printed keychains, planters and hand-painted totes, made with a little island flair.",
 };
 
