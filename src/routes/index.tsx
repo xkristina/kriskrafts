@@ -21,7 +21,7 @@ import {
   type Look,
   type Product,
 } from "@/content/shop";
-import { about, flair, market, orderSteps, showPrices, site } from "@/content/site";
+import { about, colours, flair, market, orderSteps, showPrices, site } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
 
 const description =
@@ -347,6 +347,30 @@ function Index() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* 5b. Filament colours */}
+        <section id="colours" className="mx-auto max-w-6xl px-4 pb-16 md:px-8 md:pb-24">
+          <SectionTitle title={colours.title} eyebrow={colours.eyebrow} />
+          <p data-reveal className="mx-auto mt-4 max-w-md text-center text-sm text-foreground/75 md:text-base">
+            {colours.text}
+          </p>
+          <ul className="mt-10 grid grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6 md:grid-cols-8">
+            {colours.list.map((c, i) => (
+              <li key={c.name} data-reveal style={delay(i * 40)} className="flex flex-col items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="kk-chip relative block aspect-[4/5] w-full max-w-[4.5rem] rounded-[0.9rem]"
+                  style={{ backgroundColor: c.hex }}
+                  data-finish={c.finish}
+                >
+                  <span className="absolute left-1/2 top-[14%] size-[22%] -translate-x-1/2 rounded-full bg-background shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)]" />
+                </span>
+                <span className="text-center text-xs font-medium md:text-sm">{c.name}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center text-xs text-foreground/60">{colours.note}</p>
         </section>
 
         {/* 6. How to order */}

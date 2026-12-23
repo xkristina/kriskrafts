@@ -94,3 +94,21 @@ export const payment = {
     "Show us your confirmation screen and we'll hand over your goodies.",
   ],
 };
+
+/** Filament colours in stock. Edit this list as spools come and go. */
+export const colours = {
+  eyebrow: "In stock now",
+  title: "Our colours",
+  text: "Custom keychains and planters can mix up to three. Don't see yours? Ask and we'll get it in.",
+  note: "Real filament can look a shade lighter or darker than your screen.",
+  list: [
+    { name: "White", hex: "#f4f2ec" },
+    { name: "Stone", hex: "#b8b0a3", finish: "stone" },
+    { name: "Grey", hex: "#8a8d93" },
+    { name: "Black", hex: "#1c1c1e" },
+    { name: "Gold", hex: "#c9a14a", finish: "metal" },
+    { name: "Light teal", hex: "#5cc2d0" },
+    { name: "Light pink", hex: "#f3b4c7" },
+    { name: "Purple", hex: "#8a58b3" },
+  ] as { name: string; hex: string; finish?: "stone" | "metal" }[],
+};
