@@ -355,7 +355,7 @@ function Index() {
           <p data-reveal className="mx-auto mt-4 max-w-md text-center text-sm text-foreground/75 md:text-base">
             {colours.text}
           </p>
-          <ul className="mt-10 grid grid-cols-4 gap-x-3 gap-y-7 sm:gap-x-6 md:grid-cols-8">
+          <ul className="mt-10 grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-5 sm:gap-x-6 md:grid-cols-9">
             {colours.list.map((c, i) => (
               <li key={c.name} data-reveal style={delay(i * 40)} className="flex flex-col items-center gap-2.5">
                 <span

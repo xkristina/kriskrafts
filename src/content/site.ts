@@ -103,10 +103,11 @@ export const colours = {
   note: "Real filament can look a shade lighter or darker than your screen.",
   list: [
     { name: "White", hex: "#f4f2ec" },
-    { name: "Stone", hex: "#b8b0a3", finish: "stone" },
+    { name: "Matte beige", hex: "#cdc6b8" },
     { name: "Grey", hex: "#8a8d93" },
     { name: "Black", hex: "#1c1c1e" },
     { name: "Gold", hex: "#c9a14a", finish: "metal" },
+    { name: "Red", hex: "#c81e2c" },
     { name: "Light teal", hex: "#5cc2d0" },
     { name: "Light pink", hex: "#f3b4c7" },
     { name: "Purple", hex: "#8a58b3" },
