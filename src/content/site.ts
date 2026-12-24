@@ -111,6 +111,6 @@ export const colours = {
     { name: "Light teal", hex: "#86d4de" },
     { name: "Light pink", hex: "#f3b4c7" },
     { name: "Purple", hex: "#a888cf" },
-    { name: "Dark blue", hex: "#1f3570" },
+    { name: "Dark blue", hex: "#1d3fa6" },
   ] as { name: string; hex: string; finish?: "stone" | "metal" }[],
 };
