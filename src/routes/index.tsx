@@ -355,7 +355,7 @@ function Index() {
           <p className="mx-auto mt-4 max-w-md text-center text-sm text-foreground/75 md:text-base">
             {colours.text}
           </p>
-          <ul className="mt-10 grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-5 sm:gap-x-6 md:grid-cols-9">
+          <ul className="mt-10 grid grid-cols-5 gap-x-2.5 gap-y-6 sm:gap-x-6 md:grid-cols-10">
             {colours.list.map((c) => (
               <li key={c.name} className="flex flex-col items-center gap-2.5">
                 <span
