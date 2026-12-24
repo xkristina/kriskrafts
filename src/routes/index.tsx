@@ -81,9 +81,9 @@ function PriceOrSoon({ product, className }: { product: Product; className: stri
 }
 
 /** Big friendly section title with a little sparkle. */
-function SectionTitle({ title, eyebrow }: { title: string; eyebrow: string }) {
+function SectionTitle({ title, eyebrow, instant = false }: { title: string; eyebrow: string; instant?: boolean }) {
   return (
-    <div className="text-center" data-reveal>
+    <div className="text-center" data-reveal={instant ? undefined : true}>
       <h2 className="font-display text-5xl tracking-tight md:text-6xl">{title}</h2>
       <Eyebrow className="mt-3">{eyebrow}</Eyebrow>
     </div>
@@ -351,13 +351,13 @@ function Index() {
 
         {/* 5b. Filament colours */}
         <section id="colours" className="mx-auto max-w-6xl px-4 pb-16 md:px-8 md:pb-24">
-          <SectionTitle title={colours.title} eyebrow={colours.eyebrow} />
-          <p data-reveal className="mx-auto mt-4 max-w-md text-center text-sm text-foreground/75 md:text-base">
+          <SectionTitle title={colours.title} eyebrow={colours.eyebrow} instant />
+          <p className="mx-auto mt-4 max-w-md text-center text-sm text-foreground/75 md:text-base">
             {colours.text}
           </p>
           <ul className="mt-10 grid grid-cols-3 gap-x-3 gap-y-7 sm:grid-cols-5 sm:gap-x-6 md:grid-cols-9">
-            {colours.list.map((c, i) => (
-              <li key={c.name} data-reveal style={delay(i * 40)} className="flex flex-col items-center gap-2.5">
+            {colours.list.map((c) => (
+              <li key={c.name} className="flex flex-col items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className="kk-chip relative block aspect-[4/5] w-full max-w-[4.5rem] rounded-[0.9rem]"
