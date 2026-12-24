@@ -107,6 +107,7 @@ export const colours = {
     { name: "Grey", hex: "#8a8d93" },
     { name: "Black", hex: "#1c1c1e" },
     { name: "Gold", hex: "#c9a14a", finish: "metal" },
+    { name: "Yellow", hex: "#f3cf2f" },
     { name: "Red", hex: "#c81e2c" },
     { name: "Light teal", hex: "#86d4de" },
     { name: "Light pink", hex: "#f3b4c7" },
