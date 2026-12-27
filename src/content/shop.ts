@@ -236,7 +236,7 @@ export const planter: Product = {
 /** EDIT ME: every planter design, in the order they show. Uses the planter price above unless one has its own. */
 export const planters: Product[] = [
   {
-    name: "Cat",
+    name: "Kitty",
     price: 2500,
     photo: "/products/planter-cat-red.jpg",
     cutout: "cat-red",
@@ -247,7 +247,7 @@ export const planters: Product[] = [
     ],
   },
   { name: "Spiral vase", price: 2500, photo: "/products/planter-swirl-purple.jpg", cutout: "vase-purple", tone: "sun" },
-  { name: "Geo", price: 2500, photo: "/products/planter.jpg", cutout: "planter", tone: "coral" },
+  { name: "Geometric", price: 2500, photo: "/products/planter.jpg", cutout: "planter", tone: "coral" },
   { name: "Lil Legs", price: 2500, photo: "/products/planter-legs-pink.jpg", cutout: "planter-legs-pink", tone: "leaf" },
 ];
 
