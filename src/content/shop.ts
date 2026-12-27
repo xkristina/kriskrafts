@@ -177,11 +177,45 @@ export const keychains: Product[] = [
     cutout: "palm-tree",
     tone: "lilac",
   },
-  { name: "Domino", group: "More", price: 700, comingSoon: true },
+  {
+    name: "Gnome",
+    group: "More",
+    price: 800,
+    photo: "/products/gnome.jpg",
+    cutout: "gnome",
+    tone: "leaf",
+  },
+  {
+    name: "Record",
+    group: "More",
+    price: 800,
+    photo: "/products/record-red.jpg",
+    cutout: "record-red",
+    tone: "lagoon",
+    style: "Red",
+  },
+  {
+    name: "Domino",
+    group: "More",
+    price: 700,
+    photo: "/products/domino-classic.jpg",
+    cutout: "domino-classic",
+    tone: "coral",
+    style: "Classic",
+    otherStyles: [
+      {
+        style: "With spinner",
+        photo: "/products/domino-spinner.jpg",
+        cutout: "domino-spinner",
+        tone: "plum",
+      },
+    ],
+  },
   { name: "Spinner", group: "More", price: 1000, comingSoon: true },
   { name: "Bottle opener", group: "More", price: 1000, comingSoon: true },
 ];
 
+/** The planters section: shared name, price and blurb. */
 export const planter: Product = {
   name: "Planters",
   price: 2500,
@@ -190,6 +224,30 @@ export const planter: Product = {
   cutout: "planter",
   tone: "coral",
   note: "More designs coming soon",
+};
+
+/** EDIT ME: every planter design, in the order they show. Uses the planter price above unless one has its own. */
+export const planters: Product[] = [
+  {
+    name: "Cat",
+    price: 2500,
+    photo: "/products/planter-cat-red.jpg",
+    cutout: "cat-red",
+    tone: "lagoon",
+    style: "Red",
+    otherStyles: [
+      { style: "Black", photo: "/products/planter-cat-black.jpg", cutout: "cat-black", tone: "sun" },
+    ],
+  },
+  { name: "Swirl", price: 2500, photo: "/products/planter-swirl-purple.jpg", cutout: "vase-purple", tone: "sun" },
+  { name: "Geo", price: 2500, photo: "/products/planter.jpg", cutout: "planter", tone: "coral" },
+  { name: "Lil Legs", price: 2500, photo: "/products/planter-legs-pink.jpg", cutout: "planter-legs-pink", tone: "leaf" },
+];
+
+/** Domino keychains come as any tile in a double-six set. */
+export const dominoTiles = {
+  title: "Pick your tile",
+  text: "Any of the 28 tiles in a double-six set, plain or with the brass spinner. Tell us which one when you order.",
 };
 
 export const phoneStand: Product = {
@@ -235,7 +293,6 @@ export const nfc = {
 export const galleryOnly: (Look & { name: string; style?: string })[] = [
   { name: "Splash", cutout: "splash", tone: "coral" },
   { name: "Record", style: "Black", cutout: "record-black", tone: "lilac" },
-  { name: "Record", style: "Red", cutout: "record-red", tone: "lagoon" },
 ];
 
 /** Available items first, then "Coming soon" ones (keeps the order within each). */

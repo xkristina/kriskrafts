@@ -15,6 +15,8 @@ import {
   nfc,
   phoneStand,
   planter,
+  planters,
+  dominoTiles,
   tote,
   totePhotos,
   zipperPouch,
@@ -23,6 +25,7 @@ import {
 } from "@/content/shop";
 import { about, colours, flair, market, orderSteps, showPrices, site } from "@/content/site";
 import { formatPrice, joinList } from "@/lib/format";
+import { DominoTiles } from "@/components/site/DominoTiles";
 
 const description =
   "3D printed keychains, planters and hand-painted totes, handmade in Kingston, Jamaica. Order via Instagram DM.";
@@ -94,10 +97,12 @@ function ProductCard({
   product,
   featured = false,
   index,
+  kind = "keychain",
 }: {
   product: Product;
   featured?: boolean;
   index: number;
+  kind?: string;
 }) {
   const looks: (Look & { style?: string })[] = [product, ...(product.otherStyles ?? [])];
   const [picked, setPicked] = useState(0);
@@ -111,7 +116,7 @@ function ProductCard({
     >
       <CutPiece
         look={look}
-        alt={`${product.name} keychain${look.style ? `, ${look.style.toLowerCase()}` : ""}`}
+        alt={`${product.name} ${kind}${look.style ? `, ${look.style.toLowerCase()}` : ""}`}
         className="w-full"
         imgClassName="kk-swing"
       />
@@ -213,6 +218,14 @@ function Index() {
             {keychainGroups.map((group) => (
               <KeychainGroup key={group} group={group} />
             ))}
+            <div className="mt-16 rounded-[2rem] bg-background/70 p-6 md:p-8" data-reveal>
+              <Eyebrow>Domino keychains</Eyebrow>
+              <h3 className="mt-2 font-display text-3xl md:text-4xl">{dominoTiles.title}</h3>
+              <p className="mt-2 max-w-xl text-sm text-muted-foreground">{dominoTiles.text}</p>
+              <div className="mt-6">
+                <DominoTiles />
+              </div>
+            </div>
             <div
               className="mt-14 flex flex-wrap items-center justify-center gap-x-7 gap-y-3"
               data-reveal
@@ -234,40 +247,38 @@ function Index() {
 
         {/* 3. Planters and phone stands */}
         <section id="planters" className="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
-          <div className="grid items-center gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12">
-            <div
-              data-reveal
-              className="kk-card group grid items-center gap-6 sm:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]"
-            >
-              <CutPiece look={planter} alt="Yellow 3D printed planter" className="w-full" />
-              <div className="min-w-0">
-                <Eyebrow>For your plant babies</Eyebrow>
-                <h2 className="mt-2 font-display text-4xl leading-tight md:text-5xl">
-                  {planter.name}
-                </h2>
-                {planter.description && (
-                  <p className="mt-3 text-muted-foreground">{planter.description}</p>
-                )}
-                <PriceOrSoon product={planter} className="mt-4 text-lg font-medium" />
-                {planter.note && <p className="mt-3 text-sm italic text-clay">{planter.note}</p>}
-                <OrderButton className="mt-6" />
-              </div>
-            </div>
-
-            <div
-              data-reveal
-              style={delay(2, 90)}
-              className="rounded-[2rem] bg-sage-soft p-7 md:p-9"
-            >
-              <Eyebrow>For your desk</Eyebrow>
-              <h3 className="relative mt-2 font-display text-3xl leading-tight md:text-4xl">
-                {phoneStand.name}
-              </h3>
-              {phoneStand.description && (
-                <p className="relative mt-2 text-sm text-foreground/75">{phoneStand.description}</p>
+          <div className="flex flex-wrap items-end justify-between gap-6" data-reveal>
+            <div className="max-w-xl">
+              <Eyebrow>For your plant babies</Eyebrow>
+              <h2 className="mt-2 font-display text-5xl leading-[1.02] md:text-6xl">{planter.name}</h2>
+              {planter.description && (
+                <p className="mt-3 text-muted-foreground">{planter.description}</p>
               )}
-              <PriceOrSoon product={phoneStand} className="relative mt-4 text-base font-medium" />
+              {planter.note && <p className="mt-2 text-sm italic text-clay">{planter.note}</p>}
             </div>
+            <div className="flex flex-col items-start gap-3">
+              <PriceOrSoon product={planter} className="text-lg font-medium" />
+              <OrderButton />
+            </div>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 items-start gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+            {planters.map((product, i) => (
+              <ProductCard key={product.name} product={product} index={i} kind="planter" />
+            ))}
+          </ul>
+          <div
+            data-reveal
+            style={delay(2, 90)}
+            className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-sage-soft p-7 md:p-9"
+          >
+            <div>
+              <Eyebrow>For your desk</Eyebrow>
+              <h3 className="mt-2 font-display text-3xl leading-tight md:text-4xl">{phoneStand.name}</h3>
+              {phoneStand.description && (
+                <p className="mt-2 text-sm text-foreground/75">{phoneStand.description}</p>
+              )}
+            </div>
+            <PriceOrSoon product={phoneStand} className="text-base font-medium" />
           </div>
         </section>
 

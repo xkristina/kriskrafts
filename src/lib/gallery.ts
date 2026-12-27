@@ -1,5 +1,5 @@
 import type { ShapeName } from "@/lib/shapes";
-import { galleryOnly, keychains, planter, type Look, type Tone } from "@/content/shop";
+import { galleryOnly, keychains, planters, type Look, type Tone } from "@/content/shop";
 
 export type GalleryPiece = {
   id: string;
@@ -43,8 +43,12 @@ export function galleryPieces(): GalleryPiece[] {
     }
   }
   for (const extra of galleryOnly) add(piece({ name: extra.name, group: "More" }, extra));
-  if (planter.photo && !planter.comingSoon) {
-    add(piece({ name: planter.name, price: planter.price, group: "Planters" }, planter));
+  for (const product of planters) {
+    if (product.comingSoon) continue;
+    const base = { name: `${product.name} planter`, price: product.price, group: "Planters" };
+    for (const look of [product, ...(product.otherStyles ?? [])]) {
+      if (look.photo || look.cutout) add(piece(base, look));
+    }
   }
 
   // Deal them out one group at a time, so neighbours on the wall look different.
