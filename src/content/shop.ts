@@ -178,6 +178,14 @@ export const keychains: Product[] = [
     tone: "lilac",
   },
   {
+    name: "GTA",
+    group: "More",
+    price: 800,
+    photo: "/products/gta.jpg",
+    cutout: "gta",
+    tone: "sun",
+  },
+  {
     name: "Gnome",
     group: "More",
     price: 800,
