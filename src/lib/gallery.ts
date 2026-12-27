@@ -45,7 +45,7 @@ export function galleryPieces(): GalleryPiece[] {
   for (const extra of galleryOnly) add(piece({ name: extra.name, group: "More" }, extra));
   for (const product of planters) {
     if (product.comingSoon) continue;
-    const base = { name: `${product.name} planter`, price: product.price, group: "Planters" };
+    const base = { name: /vase|planter/i.test(product.name) ? product.name : `${product.name} planter`, price: product.price, group: "Planters" };
     for (const look of [product, ...(product.otherStyles ?? [])]) {
       if (look.photo || look.cutout) add(piece(base, look));
     }

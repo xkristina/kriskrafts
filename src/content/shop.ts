@@ -239,7 +239,7 @@ export const planters: Product[] = [
       { style: "Black", photo: "/products/planter-cat-black.jpg", cutout: "cat-black", tone: "sun" },
     ],
   },
-  { name: "Swirl", price: 2500, photo: "/products/planter-swirl-purple.jpg", cutout: "vase-purple", tone: "sun" },
+  { name: "Spiral vase", price: 2500, photo: "/products/planter-swirl-purple.jpg", cutout: "vase-purple", tone: "sun" },
   { name: "Geo", price: 2500, photo: "/products/planter.jpg", cutout: "planter", tone: "coral" },
   { name: "Lil Legs", price: 2500, photo: "/products/planter-legs-pink.jpg", cutout: "planter-legs-pink", tone: "leaf" },
 ];
