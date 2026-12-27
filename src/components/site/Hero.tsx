@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Eyebrow } from "@/components/site/chrome";
 import { cutoutSrc, MorphPaper, Paper } from "@/components/site/CutPaper";
 import { ToteArt } from "@/components/site/ToteArt";
-import { heroKeychains, keychains, planter } from "@/content/shop";
+import { heroKeychains, keychains, planters, totePhotos } from "@/content/shop";
 import { hero } from "@/content/site";
 
 /** The keychains that take turns in the big shape. */
@@ -175,7 +175,15 @@ export function Hero({ cta }: { cta: ReactNode }) {
                 tone="lilac"
                 className="absolute inset-0 size-full rotate-[20deg]"
               />
-              <ToteArt design="hibiscus" className="absolute inset-x-[9%] -top-[12%] w-[82%]" />
+              {totePhotos[0] ? (
+                <img
+                  src={totePhotos[0].photo}
+                  alt={`${totePhotos[0].label} hand-painted tote`}
+                  className="kk-cutout absolute inset-[4%] size-[92%] object-contain"
+                />
+              ) : (
+                <ToteArt design="hibiscus" className="absolute inset-x-[9%] -top-[12%] w-[82%]" />
+              )}
             </div>
             <HeroLabel>Totes</HeroLabel>
           </Piece>
@@ -209,12 +217,14 @@ function Piece({
   );
 }
 
+/** The hero shows the Spiral vase planter, or the first planter if that one is gone. */
 function PlanterCutout() {
-  if (!planter.cutout) return null;
+  const pick = planters.find((p) => p.name === "Spiral vase") ?? planters[0];
+  if (!pick?.cutout) return null;
   return (
     <img
-      src={cutoutSrc(planter.cutout)}
-      alt="Yellow 3D printed planter"
+      src={cutoutSrc(pick.cutout)}
+      alt="Purple spiral 3D printed planter"
       width={720}
       height={720}
       className="kk-cutout absolute inset-[9%] size-[82%]"
