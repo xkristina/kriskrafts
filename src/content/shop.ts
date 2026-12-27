@@ -211,7 +211,6 @@ export const keychains: Product[] = [
       },
     ],
   },
-  { name: "Spinner", group: "More", price: 1000, comingSoon: true },
   { name: "Bottle opener", group: "More", price: 1000, comingSoon: true },
 ];
 
